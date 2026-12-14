@@ -1,4 +1,4 @@
-﻿using BLL;
+using BLL;
 using Services_90DI;
 using Services_90DI.entities;
 using UI_90DI;
@@ -61,6 +61,7 @@ namespace Capital_
 
         public void UpdateLanguage_90DI(Dictionary<string, string> traducciones)
         {
+            if (traducciones.TryGetValue("familias_form_titulo", out var tituloVentana)) Text = tituloVentana;
             if (traducciones.TryGetValue("familias_title",                out var v)) label1.Text             = v;
             if (traducciones.TryGetValue("familias_lbl_patentes_familia", out v))     label2.Text             = v;
             if (traducciones.TryGetValue("familias_lbl_patentes",         out v))     label3.Text             = v;

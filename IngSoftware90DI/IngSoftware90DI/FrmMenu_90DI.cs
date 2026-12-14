@@ -164,7 +164,8 @@ namespace UI_90DI
         private void passwordToolStripMenuItem_Click(object sender, EventArgs e)
         {
             using var form = new FrmCambiarPassword_90DI();
-            form.ShowDialog(this);
+            if (form.ShowDialog(this) == DialogResult.OK)
+                SesionUI_90DI.Logout_90DI(_userBll);
         }
 
         private void aBMUsuariosToolStripMenuItem_Click(object sender, EventArgs e)

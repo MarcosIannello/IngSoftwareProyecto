@@ -39,6 +39,7 @@ namespace BLL_90DI
 
             if(user != null && user.Bloqueo_90DI)
             {
+                _intentos = 0;
                 return new User_90DI { Bloqueo_90DI = true };
             }
 
@@ -70,6 +71,7 @@ namespace BLL_90DI
                     {
                         _dal.BlockUser_90DI(user.IdUsuario_90DI);
                         _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI);
+                        _intentos = 0;
                         return new User_90DI { Bloqueo_90DI = true };
                     }
                     return null;
@@ -175,11 +177,17 @@ namespace BLL_90DI
 
         public bool UnblockUser_90DI(User_90DI user)
         {
-            var response = _dal.UnblockUser_90DI(user.IdUsuario_90DI);
+            // Usamos los datos persistidos, no una selección de la UI que puede estar desactualizada.
+            var actual = _dal.GetUserByUsername_90DI(user.NombreUsuario_90DI);
+            if (actual == null || actual.IdUsuario_90DI != user.IdUsuario_90DI || !actual.Bloqueo_90DI)
+                return false;
+
+            var hashInicial = getHashPassword_90DI(actual.DNI_90DI + actual.Apellidos_90DI);
+            var response = _dal.UnblockUser_90DI(actual.IdUsuario_90DI, hashInicial);
             if (response)
             {
-                // Al desbloquear se le vuelve a poner la clave inicial (DNI + Apellido)
-                _dal.UpdatePassword_90DI(user.IdUsuario_90DI, getHashPassword_90DI(user.DNI_90DI + user.Apellidos_90DI));
+                // El desbloqueo y la clave inicial se guardan en una sola operación.
+                _intentos = 0;
                 CreateLogEvent_90DI("Usuario desbloqueado y contraseña reseteada: " + user.NombreUsuario_90DI, 3);
                 _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI);
             }

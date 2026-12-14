@@ -13,13 +13,14 @@ namespace BLL_90DI
 
         public BitacoraBLL_90DI() { }
 
-        // Guarda el evento y después recalcula el DV solo de esa fila de EVENTOS_90DI.
+        // Inserta el evento y recalcula únicamente su fila con el SP incremental.
         public bool CreateLogEvent_90DI(Event_90DI logEvent_90DI)
         {
-            var result = _dal.CreateLogEvent_90DI(logEvent_90DI);
-            if (result)
-                Integridad.RecalcularFilas_90DI(TablasDV_90DI.Eventos, TablasDV_90DI.ColIdEvento, logEvent_90DI.IdEvento_90DI);
-            return result;
+            if (!_dal.CreateLogEvent_90DI(logEvent_90DI))
+                return false;
+
+            return Integridad.RecalcularFilas_90DI(
+                TablasDV_90DI.Eventos, TablasDV_90DI.ColIdEvento, logEvent_90DI.IdEvento_90DI);
         }
 
         public bool CreateLogEvent_90DI(string evento, string modulo, byte criticidad = 1)

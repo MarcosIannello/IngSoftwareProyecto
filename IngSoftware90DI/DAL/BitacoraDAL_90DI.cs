@@ -33,7 +33,7 @@ namespace DAL
                         cmd.Parameters.AddWithValue("@Evento", logEvent_90DI.Evento_90DI);
                         cmd.Parameters.AddWithValue("@Criticidad", logEvent_90DI.Criticidad_90DI);
 
-                        // Nos quedamos con el id nuevo: la BLL lo usa para recalcular el DV solo de esta fila
+                        // La BLL usa el ID nuevo para recalcular la integridad de este evento.
                         var scalar = cmd.ExecuteScalar();
                         if (scalar == null || scalar == DBNull.Value) return false;
                         logEvent_90DI.IdEvento_90DI = Convert.ToInt32(scalar);

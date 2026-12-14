@@ -39,6 +39,7 @@ namespace UI_90DI
 
         public void UpdateLanguage_90DI(Dictionary<string, string> traducciones)
         {
+            if (traducciones.TryGetValue("bitacora_form_titulo", out var tituloVentana)) Text = tituloVentana;
             if (traducciones.TryGetValue("bitacora_lbl_login",       out var v)) label2.Text    = v;
             if (traducciones.TryGetValue("bitacora_lbl_fecha_fin",   out v))     label3.Text    = v;
             if (traducciones.TryGetValue("bitacora_lbl_fecha_inicio",out v))     label4.Text    = v;
