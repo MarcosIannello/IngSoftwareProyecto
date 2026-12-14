@@ -275,6 +275,8 @@ namespace UI_90DI
         private void RefreshGrid(List<User_90DI> list)
         {
             dataGridUsers.DataSource = list;
+            if (dataGridUsers.Columns[nameof(User_90DI.Password_90DI)] is DataGridViewColumn passwordColumn)
+                passwordColumn.Visible = false;
             lblCantUsers.Text = "Numero Usuarios: " + list.Count;
 
             // Los inactivos en rojo
