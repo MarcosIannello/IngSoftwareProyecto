@@ -65,6 +65,7 @@ namespace UI_90DI
 
         public void UpdateLanguage_90DI(Dictionary<string, string> traducciones)
         {
+            if (traducciones.TryGetValue("users_form_titulo", out var tituloVentana)) Text = tituloVentana;
             if (traducciones.TryGetValue("users_title",          out var v)) label1.Text          = v;
             if (traducciones.TryGetValue("users_btn_crear",      out v))     btnCrear.Text         = v;
             if (traducciones.TryGetValue("users_btn_desbloquear",out v))     btnDesbloquear.Text   = v;

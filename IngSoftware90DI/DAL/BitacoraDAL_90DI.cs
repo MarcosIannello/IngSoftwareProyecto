@@ -22,9 +22,32 @@ namespace DAL
                     {
                         cmd.CommandText =
                             """
-                            INSERT INTO EVENTOS_90DI (Login, Fecha, Hora, Modulo, Evento, Criticidad)
-                            VALUES (@Login, @Fecha, @Hora, @Modulo, @Evento, @Criticidad);
-                            SELECT CAST(SCOPE_IDENTITY() AS INT);
+                            SET XACT_ABORT ON;
+                            BEGIN TRY
+                                BEGIN TRANSACTION;
+                                -- Bloquear la tabla durante verificación, alta y recálculo.
+                                DECLARE @Cantidad BIGINT;
+                                SELECT @Cantidad = COUNT_BIG(*) FROM dbo.EVENTOS_90DI WITH (TABLOCKX, HOLDLOCK);
+                                CREATE TABLE #EstadoEventos (
+                                    Tabla NVARCHAR(100), Estado NVARCHAR(100),
+                                    Fila NVARCHAR(200), Columna NVARCHAR(100));
+                                INSERT INTO #EstadoEventos EXEC dbo.sp_VerificarDV_90DI @NombreTabla = N'EVENTOS_90DI';
+                                -- Nunca dar por buenas modificaciones ajenas al evento que se agrega.
+                                IF NOT EXISTS (SELECT 1 FROM #EstadoEventos WHERE Estado = N'INTEGRO')
+                                    THROW 50001, 'La bitácora requiere reparar su integridad antes de agregar eventos.', 1;
+
+                                INSERT INTO dbo.EVENTOS_90DI (Login, Fecha, Hora, Modulo, Evento, Criticidad)
+                                VALUES (@Login, @Fecha, @Hora, @Modulo, @Evento, @Criticidad);
+                                DECLARE @NuevoId INT = CAST(SCOPE_IDENTITY() AS INT);
+                                -- Compatible con el procedimiento de la base importada (un parámetro).
+                                EXEC dbo.sp_RecalcularDV_90DI @NombreTabla = N'EVENTOS_90DI';
+                                COMMIT TRANSACTION;
+                                SELECT @NuevoId;
+                            END TRY
+                            BEGIN CATCH
+                                IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+                                THROW;
+                            END CATCH;
                             """;
                         cmd.Parameters.AddWithValue("@Login", logEvent_90DI.Login_90DI);
                         cmd.Parameters.AddWithValue("@Fecha", logEvent_90DI.Fecha_90DI.Date);
@@ -33,7 +56,7 @@ namespace DAL
                         cmd.Parameters.AddWithValue("@Evento", logEvent_90DI.Evento_90DI);
                         cmd.Parameters.AddWithValue("@Criticidad", logEvent_90DI.Criticidad_90DI);
 
-                        // Nos quedamos con el id nuevo: la BLL lo usa para recalcular el DV solo de esta fila
+                        // El evento y su integridad ya quedaron guardados en la misma transacción.
                         var scalar = cmd.ExecuteScalar();
                         if (scalar == null || scalar == DBNull.Value) return false;
                         logEvent_90DI.IdEvento_90DI = Convert.ToInt32(scalar);

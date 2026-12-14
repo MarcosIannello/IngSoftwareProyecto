@@ -45,6 +45,7 @@ namespace Capital_
 
         public void UpdateLanguage_90DI(Dictionary<string, string> traducciones)
         {
+            if (traducciones.TryGetValue("roles_form_titulo", out var tituloVentana)) Text = tituloVentana;
             if (traducciones.TryGetValue("roles_title",                    out var v)) label1.Text                   = v;
             if (traducciones.TryGetValue("roles_lbl_nombre",               out v))     label4.Text                   = v;
             if (traducciones.TryGetValue("roles_lbl_sel_rol",              out v))     label3.Text                   = v;

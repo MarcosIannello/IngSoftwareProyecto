@@ -357,7 +357,7 @@ namespace DAL
             }
         }
 
-        public bool UnblockUser_90DI(int idUsuario)
+        public bool UnblockUser_90DI(int idUsuario, string hashPassword)
         {
             try
             {
@@ -369,9 +369,10 @@ namespace DAL
                         cmd.CommandText =
                             """
                                 UPDATE User_90DI
-                                SET Bloqueo_90DI = 0
-                                WHERE IdUsuario_90DI = @idUsuario
+                                SET Bloqueo_90DI = 0, Password_90DI = @password
+                                WHERE IdUsuario_90DI = @idUsuario AND Bloqueo_90DI = 1
                             """;
+                        cmd.Parameters.AddWithValue("@password", hashPassword);
                         cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
 
                         var rows = cmd.ExecuteNonQuery();

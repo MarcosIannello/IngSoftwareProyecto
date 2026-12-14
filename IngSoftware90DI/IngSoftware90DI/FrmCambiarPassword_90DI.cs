@@ -36,6 +36,7 @@ namespace UI_90DI
 
         public void UpdateLanguage_90DI(Dictionary<string, string> traducciones)
         {
+            if (traducciones.TryGetValue("pass_form_titulo", out var tituloVentana)) Text = tituloVentana;
             if (traducciones.TryGetValue("pass_lbl_nombre_usuario", out var v)) label1.Text   = v;
             if (traducciones.TryGetValue("pass_lbl_pass_actual",    out v))     label2.Text   = v;
             if (traducciones.TryGetValue("pass_lbl_nueva_pass",     out v))     label3.Text   = v;
@@ -92,7 +93,8 @@ namespace UI_90DI
             if (resultado)
             {
                 MessageBox.Show(LanguageManager_90DI.T_90DI("pass_msg_actualizada"), LanguageManager_90DI.T_90DI("pass_msg_exito_title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                this.Close(); // volvemos al menú, que sigue abierto atrás
+                DialogResult = DialogResult.OK;
+                this.Close();
             }
             else
             {

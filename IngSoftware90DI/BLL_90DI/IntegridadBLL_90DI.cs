@@ -26,7 +26,7 @@ namespace BLL_90DI
             var response = _dal.RecalcularTodo_90DI();
 
             if (response)
-                Bitacora.CreateLogEvent_90DI("Recálculo total de integridad completado", Modulos_90DI.Integridad, 1);
+                return Bitacora.CreateLogEvent_90DI("Recálculo total de integridad completado", Modulos_90DI.Integridad, 1);
 
             return response;
         }

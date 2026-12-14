@@ -33,6 +33,7 @@ namespace UI_90DI
         // Observer: llegan las traducciones nuevas y actualizamos los textos.
         public void UpdateLanguage_90DI(Dictionary<string, string> traducciones)
         {
+            if (traducciones.TryGetValue("login_form_titulo", out var tituloVentana)) Text = tituloVentana;
             if (traducciones.TryGetValue("login_titulo", out var titulo))    label1.Text    = titulo;
             if (traducciones.TryGetValue("login_usuario", out var usuario))  label2.Text    = usuario;
             if (traducciones.TryGetValue("login_password", out var pass))    label3.Text    = pass;

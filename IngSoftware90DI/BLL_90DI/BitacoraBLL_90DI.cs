@@ -8,18 +8,13 @@ namespace BLL_90DI
     public class BitacoraBLL_90DI
     {
         private readonly BitacoraDAL_90DI _dal = new BitacoraDAL_90DI();
-        private IntegridadBLL_90DI? _integridad;
-        private IntegridadBLL_90DI Integridad => _integridad ??= new IntegridadBLL_90DI();
 
         public BitacoraBLL_90DI() { }
 
-        // Guarda el evento y después recalcula el DV solo de esa fila de EVENTOS_90DI.
+        // La DAL guarda el evento y sus dígitos juntos, sin aceptar corrupción previa.
         public bool CreateLogEvent_90DI(Event_90DI logEvent_90DI)
         {
-            var result = _dal.CreateLogEvent_90DI(logEvent_90DI);
-            if (result)
-                Integridad.RecalcularFilas_90DI(TablasDV_90DI.Eventos, TablasDV_90DI.ColIdEvento, logEvent_90DI.IdEvento_90DI);
-            return result;
+            return _dal.CreateLogEvent_90DI(logEvent_90DI);
         }
 
         public bool CreateLogEvent_90DI(string evento, string modulo, byte criticidad = 1)
