@@ -1,4 +1,3 @@
-using System.Globalization;
 using DAL;
 using Services_90DI.entities;
 using Services_90DI.constantes;
@@ -13,13 +12,7 @@ namespace BLL_90DI
 
         public IntegridadBLL_90DI() { }
 
-        // Recalcula el DV solo de las filas donde [columna] = valor. Se llama después de cada
-        // alta, baja o modificación con lo que tocó ese ABM, nunca con la tabla entera:
-        // recalcular todo daría por buena cualquier modificación manual que hubiera.
-        public bool RecalcularFilas_90DI(string tabla, string columna, object valor) =>
-            _dal.RecalcularFilas_90DI(tabla, columna, Convert.ToString(valor, CultureInfo.InvariantCulture) ?? "");
-
-        // Recalcula todas las tablas cargadas en RegistroDV_90DI. Solo lo usa el admin,
+        // Recalcula todas las tablas de DigitoVerificadorMaestro_90DI. Solo lo usa el admin,
         // y si sale bien queda registrado en la bitácora.
         public bool RecalcularTodo_90DI()
         {
@@ -33,7 +26,7 @@ namespace BLL_90DI
 
         // Verifica todo sin guardar nada y devuelve el resultado de cada tabla.
         // Las tablas que el código da por protegidas tienen que aparecer sí o sí: si falta alguna
-        // (la verificación falló o la sacaron de RegistroDV_90DI) se agrega como ERROR.
+        // (la verificación falló o la sacaron de DigitoVerificadorMaestro_90DI) se agrega como ERROR.
         public List<ResultadoIntegridad_90DI> Verificar_90DI()
         {
             var resultados = _dal.Verificar_90DI();

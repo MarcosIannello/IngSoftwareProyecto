@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using NLog;
+using Services_90DI.constantes;
 using Services_90DI.entities;
 
 namespace DAL
@@ -7,6 +8,7 @@ namespace DAL
     public class UserDAL_90DI
     {
         private readonly ConexionSql_90DI _conexion = new ConexionSql_90DI();
+        private readonly IntegridadDAL_90DI _dv = new IntegridadDAL_90DI();
         private readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
         public UserDAL_90DI() { }
@@ -180,39 +182,40 @@ namespace DAL
 
             try
             {
-                using (var con = _conexion.GetConnection())
+                return _dv.EjecutarConDV_90DI(dv =>
                 {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                INSERT INTO User_90DI
-                                    (NombreUsuario_90DI, Password_90DI,
-                                     Activo_90DI, FechaAlta_90DI, DNI_90DI,
-                                     Apellidos_90DI, Nombre_90DI, Rol_90DI,
-                                     Email_90DI, Bloqueo_90DI)
-                                VALUES
-                                    (@nombreUsuario, @password,
-                                     @activo, @fechaAlta, @dni,
-                                     @apellidos, @nombre, @rol,
-                                     @email, @bloqueado)
-                            """;
-                        cmd.Parameters.AddWithValue("@nombreUsuario", usuario.NombreUsuario_90DI);
-                        cmd.Parameters.AddWithValue("@password",      usuario.Password_90DI);
-                        cmd.Parameters.AddWithValue("@activo",        usuario.Activo_90DI);
-                        cmd.Parameters.AddWithValue("@fechaAlta",     DateTime.Now);
-                        cmd.Parameters.AddWithValue("@dni",           usuario.DNI_90DI);
-                        cmd.Parameters.AddWithValue("@apellidos",     usuario.Apellidos_90DI);
-                        cmd.Parameters.AddWithValue("@nombre",        usuario.Nombre_90DI);
-                        cmd.Parameters.AddWithValue("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolCreate) ? idRolCreate : 0);
-                        cmd.Parameters.AddWithValue("@email",         usuario.Email_90DI);
-                        cmd.Parameters.AddWithValue("@bloqueado",     usuario.Bloqueo_90DI);
+                    using var cmd = dv.Comando(
+                        """
+                            INSERT INTO User_90DI
+                                (NombreUsuario_90DI, Password_90DI,
+                                 Activo_90DI, FechaAlta_90DI, DNI_90DI,
+                                 Apellidos_90DI, Nombre_90DI, Rol_90DI,
+                                 Email_90DI, Bloqueo_90DI)
+                            VALUES
+                                (@nombreUsuario, @password,
+                                 @activo, @fechaAlta, @dni,
+                                 @apellidos, @nombre, @rol,
+                                 @email, @bloqueado);
+                            SELECT CAST(SCOPE_IDENTITY() AS INT);
+                        """);
+                    cmd.Parameters.AddWithValue("@nombreUsuario", usuario.NombreUsuario_90DI);
+                    cmd.Parameters.AddWithValue("@password",      usuario.Password_90DI);
+                    cmd.Parameters.AddWithValue("@activo",        usuario.Activo_90DI);
+                    cmd.Parameters.AddWithValue("@fechaAlta",     DateTime.Now);
+                    cmd.Parameters.AddWithValue("@dni",           usuario.DNI_90DI);
+                    cmd.Parameters.AddWithValue("@apellidos",     usuario.Apellidos_90DI);
+                    cmd.Parameters.AddWithValue("@nombre",        usuario.Nombre_90DI);
+                    cmd.Parameters.AddWithValue("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolCreate) ? idRolCreate : 0);
+                    cmd.Parameters.AddWithValue("@email",         usuario.Email_90DI);
+                    cmd.Parameters.AddWithValue("@bloqueado",     usuario.Bloqueo_90DI);
 
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
+                    var scalar = cmd.ExecuteScalar();
+                    if (scalar == null || scalar == DBNull.Value) return false;
+                    usuario.IdUsuario_90DI = Convert.ToInt32(scalar);
+
+                    dv.Nuevas(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, usuario.IdUsuario_90DI);
+                    return true;
+                });
             }
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
@@ -228,214 +231,69 @@ namespace DAL
             }
         }
 
-        public bool UpdateUser_90DI(User_90DI usuario)
+        public bool UpdateUser_90DI(User_90DI usuario) =>
+            ActualizarUsuario_90DI(usuario.IdUsuario_90DI,
+                """
+                    UPDATE User_90DI
+                    SET NombreUsuario_90DI = @nombreUsuario,
+                        DNI_90DI           = @dni,
+                        Apellidos_90DI     = @apellidos,
+                        Nombre_90DI        = @nombre,
+                        Rol_90DI           = @rol,
+                        Email_90DI         = @email
+                    WHERE IdUsuario_90DI = @idUsuario
+                """,
+                ("@nombreUsuario", usuario.NombreUsuario_90DI),
+                ("@dni",           usuario.DNI_90DI),
+                ("@apellidos",     usuario.Apellidos_90DI),
+                ("@nombre",        usuario.Nombre_90DI),
+                ("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolUpdate) ? idRolUpdate : 0),
+                ("@email",         usuario.Email_90DI));
+
+        public bool UpdateIdioma_90DI(int idUsuario, string idioma) =>
+            ActualizarUsuario_90DI(idUsuario,
+                "UPDATE User_90DI SET Idioma_90DI = @idioma WHERE IdUsuario_90DI = @idUsuario",
+                ("@idioma", idioma));
+
+        public bool UpdatePassword_90DI(int idUsuario, string hashPassword) =>
+            ActualizarUsuario_90DI(idUsuario,
+                "UPDATE User_90DI SET Password_90DI = @password WHERE IdUsuario_90DI = @idUsuario",
+                ("@password", hashPassword));
+
+        public bool BlockUser_90DI(int idUsuario) =>
+            ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Bloqueo_90DI = 1 WHERE IdUsuario_90DI = @idUsuario");
+
+        public bool UnblockUser_90DI(int idUsuario) =>
+            ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Bloqueo_90DI = 0 WHERE IdUsuario_90DI = @idUsuario");
+
+        public bool ActivateUser_90DI(int idUsuario) =>
+            ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Activo_90DI = 1 WHERE IdUsuario_90DI = @idUsuario");
+
+        public bool DesactivateUser_90DI(int idUsuario) =>
+            ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Activo_90DI = 0 WHERE IdUsuario_90DI = @idUsuario");
+
+        // UPDATE de un usuario pasando por el DV: verifica la fila antes de tocarla y recalcula
+        // su ValorDV en la misma transacción. Si la fila estaba adulterada sale la excepción
+        // para que la UI avise; cualquier otro error devuelve false, como antes.
+        private bool ActualizarUsuario_90DI(int idUsuario, string sql, params (string Nombre, object Valor)[] parametros)
         {
             try
             {
-                using (var con = _conexion.GetConnection())
+                return _dv.EjecutarConDV_90DI(dv =>
                 {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                UPDATE User_90DI
-                                SET NombreUsuario_90DI = @nombreUsuario,
-                                    DNI_90DI           = @dni,
-                                    Apellidos_90DI     = @apellidos,
-                                    Nombre_90DI        = @nombre,
-                                    Rol_90DI           = @rol,
-                                    Email_90DI         = @email
-                                WHERE IdUsuario_90DI = @idUsuario
-                            """;
-                        cmd.Parameters.AddWithValue("@nombreUsuario", usuario.NombreUsuario_90DI);
-                        cmd.Parameters.AddWithValue("@dni",           usuario.DNI_90DI);
-                        cmd.Parameters.AddWithValue("@apellidos",     usuario.Apellidos_90DI);
-                        cmd.Parameters.AddWithValue("@nombre",        usuario.Nombre_90DI);
-                        cmd.Parameters.AddWithValue("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolUpdate) ? idRolUpdate : 0);
-                        cmd.Parameters.AddWithValue("@email",         usuario.Email_90DI);
-                        cmd.Parameters.AddWithValue("@idUsuario",     usuario.IdUsuario_90DI);
+                    dv.Abrir(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, idUsuario);
 
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
+                    using var cmd = dv.Comando(sql);
+                    foreach (var (nombre, valor) in parametros)
+                        cmd.Parameters.AddWithValue(nombre, valor);
+                    cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
+
+                    return cmd.ExecuteNonQuery() > 0;
+                });
             }
-            catch (Exception ex)
+            catch (FilaAdulteradaException_90DI)
             {
-                _logger.Error(ex);
-                return false;
-            }
-        }
-
-        public bool UpdateIdioma_90DI(int idUsuario, string idioma)
-        {
-            try
-            {
-                using (var con = _conexion.GetConnection())
-                {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                UPDATE User_90DI
-                                SET Idioma_90DI = @idioma
-                                WHERE IdUsuario_90DI = @idUsuario
-                            """;
-                        cmd.Parameters.AddWithValue("@idioma",    idioma);
-                        cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
-
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex);
-                return false;
-            }
-        }
-
-        public bool UpdatePassword_90DI(int idUsuario, string hashPassword)
-        {
-            try
-            {
-                using (var con = _conexion.GetConnection())
-                {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                UPDATE User_90DI
-                                SET Password_90DI = @password
-                                WHERE IdUsuario_90DI = @idUsuario
-                            """;
-                        cmd.Parameters.AddWithValue("@password",  hashPassword);
-                        cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
-
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex);
-                return false;
-            }
-        }
-
-        public bool BlockUser_90DI(int idUsuario)
-        {
-            try
-            {
-                using (var con = _conexion.GetConnection())
-                {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                UPDATE User_90DI
-                                SET Bloqueo_90DI = 1
-                                WHERE IdUsuario_90DI = @idUsuario
-                            """;
-                        cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
-
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex);
-                return false;
-            }
-        }
-
-        public bool UnblockUser_90DI(int idUsuario)
-        {
-            try
-            {
-                using (var con = _conexion.GetConnection())
-                {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                UPDATE User_90DI
-                                SET Bloqueo_90DI = 0
-                                WHERE IdUsuario_90DI = @idUsuario
-                            """;
-                        cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
-
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex);
-                return false;
-            }
-        }
-
-        public bool ActivateUser_90DI(int idUsuario)
-        {
-            try
-            {
-                using (var con = _conexion.GetConnection())
-                {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                UPDATE User_90DI
-                                SET Activo_90DI = 1
-                                WHERE IdUsuario_90DI = @idUsuario
-                            """;
-                        cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
-
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex);
-                return false;
-            }
-        }
-
-        public bool DesactivateUser_90DI(int idUsuario)
-        {
-            try
-            {
-                using (var con = _conexion.GetConnection())
-                {
-                    con.Open();
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                                UPDATE User_90DI
-                                SET Activo_90DI = 0
-                                WHERE IdUsuario_90DI = @idUsuario
-                            """;
-                        cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
-
-                        var rows = cmd.ExecuteNonQuery();
-                        return rows > 0;
-                    }
-                }
+                throw;
             }
             catch (Exception ex)
             {
