@@ -59,7 +59,6 @@ namespace UI_90DI
             txtDni.MaxLength = 10;
             txtDni.KeyPress += txtDni_KeyPress;
             txtDni.TextChanged += ValidarDniIngresado;
-            txtLogin.ReadOnly = true;
             chkBlock.AutoCheck = false;
             chkActiveUSer.AutoCheck = false;
             rdbBlocked.AutoSize = true;
@@ -173,6 +172,7 @@ namespace UI_90DI
             rdbActive.Enabled = rdbTodos.Enabled = rdbBlocked.Enabled = viewMode;
             btnBuscar.Enabled = viewMode;
             btnAplicar.Enabled = !viewMode;
+            txtLogin.ReadOnly = !viewMode; // se escribe solo para buscar; al crear se genera
             _mensajeKey = null;
         }
 
@@ -312,13 +312,12 @@ namespace UI_90DI
             MostrarMensaje(key, MessageBoxIcon.Error);
         }
 
-        // El login se arma con nombre + apellido (solo al crear)
+        // El login se arma con nombre + apellido, sin repetir (solo al crear)
         private void AutoFillLogin()
         {
             if (!createMode) return;
-            txtLogin.Text = (txtNombre.Text.Trim() + txtApellido.Text.Trim())
-                            .Replace(" ", "")
-                            .ToLower();
+            txtLogin.Text = UsersBLL_90DI.GenerarLogin_90DI(txtNombre.Text, txtApellido.Text,
+                                                           usersList.Select(u => u.NombreUsuario_90DI));
         }
 
         private void txtNombre_TextChanged(object sender, EventArgs e)   => AutoFillLogin();

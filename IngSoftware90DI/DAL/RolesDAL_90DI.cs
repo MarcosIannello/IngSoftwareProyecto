@@ -295,6 +295,21 @@ namespace DAL
             catch (Exception ex) { LogError(nameof(FamiliaEstaEnRol_90DI), ex); return false; }
         }
 
+        // Ante un error devuelve true: si no se puede confirmar que está libre, no se borra.
+        public bool RolEstaAsignado_90DI(int idRol)
+        {
+            try
+            {
+                using var con = _conexion.GetConnection();
+                con.Open();
+                using var cmd = con.CreateCommand();
+                cmd.CommandText = "SELECT COUNT(1) FROM User_90DI WHERE Rol_90DI = @id";
+                cmd.Parameters.AddWithValue("@id", idRol);
+                return (int)cmd.ExecuteScalar() > 0;
+            }
+            catch (Exception ex) { LogError(nameof(RolEstaAsignado_90DI), ex); return true; }
+        }
+
         public bool DeleteFamilia_90DI(int idFamilia, bool tienePatentes, bool tieneSubFamilias, bool tieneRoles) =>
             EjecutarABMRolesConDV_90DI(nameof(DeleteFamilia_90DI), dv =>
             {
@@ -322,6 +337,13 @@ namespace DAL
         public bool DeleteRol_90DI(int idRol) =>
             EjecutarABMRolesConDV_90DI(nameof(DeleteRol_90DI), dv =>
             {
+                // Se vuelve a chequear dentro de la transacción: un rol con usuarios no se borra.
+                using (var enUso = dv.CrearComando_90DI("SELECT COUNT(1) FROM User_90DI WITH (UPDLOCK, HOLDLOCK) WHERE Rol_90DI = @idRol"))
+                {
+                    enUso.Parameters.AddWithValue("@idRol", idRol);
+                    if ((int)enUso.ExecuteScalar() > 0) return false;
+                }
+
                 dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
                 dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
                 dv.VerificarFilasAModificar_90DI(TablasDV_90DI.Rol,        TablasDV_90DI.ColIdRol, idRol);

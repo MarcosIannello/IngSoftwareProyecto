@@ -14,9 +14,9 @@ namespace BLL_90DI
 
         private const int MAX_INTENTOS = 3;
 
-        private int _intentos = 0;
-        // Guardamos el último usuario que intentó entrar para saber cuándo reiniciar el contador.
-        private string? _lastUsername;
+        // Intentos fallidos por IdUsuario. Es estático para que no se reinicie al probar con otro
+        // usuario ni al abrir otro login; se pierde al cerrar la aplicación.
+        private static readonly Dictionary<int, int> _intentosFallidos = new();
 
         public UsersBLL_90DI() { }
 
@@ -27,18 +27,11 @@ namespace BLL_90DI
 
         public User_90DI? Login_90DI(string username, string password)
         {
-            // Los intentos se cuentan por usuario: si prueba con otro nombre, arranca de cero.
-            if (!string.Equals(username, _lastUsername, StringComparison.OrdinalIgnoreCase))
-            {
-                _intentos = 0;
-                _lastUsername = username;
-            }
-
             var user = GetUserByUsername_90DI(username);
 
             if(user != null && user.Bloqueo_90DI)
             {
-                _intentos = 0;
+                _intentosFallidos.Remove(user.IdUsuario_90DI);
                 return new User_90DI { Bloqueo_90DI = true };
             }
 
@@ -46,7 +39,11 @@ namespace BLL_90DI
             {
                 if (SecurityService_90DI.Verify_90DI(password, user.Password_90DI))
                 {
-                    _intentos = 0; // entró bien, reseteamos los intentos
+                    _intentosFallidos.Remove(user.IdUsuario_90DI); // entró bien, reseteamos los intentos
+
+                    // Un inactivo no llega a entrar (lo rechaza la sesión): no se registra como inicio.
+                    if (!user.Activo_90DI)
+                        return user;
 
                     // Registramos el login en la bitácora
                     _bitacora.CreateLogEvent_90DI(new Event_90DI
@@ -64,13 +61,14 @@ namespace BLL_90DI
                 else
                 {
                     // Clave incorrecta: sumamos un intento y vemos si hay que bloquearlo
-                    _intentos++;
+                    var intentos = _intentosFallidos.GetValueOrDefault(user.IdUsuario_90DI) + 1;
+                    _intentosFallidos[user.IdUsuario_90DI] = intentos;
 
-                    if (_intentos >= MAX_INTENTOS)
+                    if (intentos >= MAX_INTENTOS)
                     {
                         _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.BlockUser_90DI(user.IdUsuario_90DI),
                                                           Modulos_90DI.Login, user.NombreUsuario_90DI);
-                        _intentos = 0;
+                        _intentosFallidos.Remove(user.IdUsuario_90DI);
                         return new User_90DI { Bloqueo_90DI = true };
                     }
                     return null;
@@ -133,6 +131,19 @@ namespace BLL_90DI
             return _dal.GetAllUsers_90DI();
         }
 
+        // Login a partir de nombre y apellido. Si ya lo usa otro, le suma un número (juanperez2).
+        public static string GenerarLogin_90DI(string nombre, string apellido, IEnumerable<string> usados)
+        {
+            var baseLogin = (nombre.Trim() + apellido.Trim()).Replace(" ", "").ToLower();
+            if (baseLogin.Length == 0) return "";
+
+            var tomados = new HashSet<string>(usados.Select(u => u.Trim()), StringComparer.OrdinalIgnoreCase);
+            var login = baseLogin;
+            for (int i = 2; tomados.Contains(login); i++)
+                login = baseLogin + i;
+            return login;
+        }
+
         public bool CreateUser_90DI(User_90DI user)
         {
             try
@@ -175,7 +186,7 @@ namespace BLL_90DI
             var response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UnblockUser_90DI(actual.IdUsuario_90DI, hashInicial));
             if (response)
             {
-                _intentos = 0;
+                _intentosFallidos.Remove(actual.IdUsuario_90DI);
                 CreateLogEvent_90DI("Usuario desbloqueado y contraseña reseteada: " + user.NombreUsuario_90DI, 3, verificarResultado: true);
             }
             return response;
