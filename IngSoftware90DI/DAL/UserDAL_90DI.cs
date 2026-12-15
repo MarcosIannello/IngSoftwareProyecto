@@ -58,6 +58,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
+                throw;
             }
             return result;
         }
@@ -171,15 +172,13 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
+                throw;
             }
             return result;
         }
 
         public bool CreateUser_90DI(User_90DI usuario)
         {
-            if (string.IsNullOrWhiteSpace(usuario.NombreUsuario_90DI))
-                throw new ArgumentException("El nombre de usuario no puede estar vacío.");
-
             try
             {
                 return _dv.EjecutarConDV_90DI(dv =>
@@ -205,7 +204,7 @@ namespace DAL
                     cmd.Parameters.AddWithValue("@dni",           usuario.DNI_90DI);
                     cmd.Parameters.AddWithValue("@apellidos",     usuario.Apellidos_90DI);
                     cmd.Parameters.AddWithValue("@nombre",        usuario.Nombre_90DI);
-                    cmd.Parameters.AddWithValue("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolCreate) ? idRolCreate : 0);
+                    cmd.Parameters.AddWithValue("@rol",           int.Parse(usuario.Rol_90DI));
                     cmd.Parameters.AddWithValue("@email",         usuario.Email_90DI);
                     cmd.Parameters.AddWithValue("@bloqueado",     usuario.Bloqueo_90DI);
 
@@ -217,17 +216,14 @@ namespace DAL
                     return true;
                 });
             }
-            catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+            catch (FilaAdulteradaException_90DI)
             {
-                // Saltó el índice único (usuario repetido). Lo relanzamos como InvalidOperationException
-                // para que la UI muestre un mensaje claro; si devolvíamos false no había forma de
-                // distinguirlo de cualquier otro error.
-                throw new InvalidOperationException($"El nombre de usuario '{usuario.NombreUsuario_90DI}' ya existe.", ex);
+                throw;
             }
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -247,7 +243,7 @@ namespace DAL
                 ("@dni",           usuario.DNI_90DI),
                 ("@apellidos",     usuario.Apellidos_90DI),
                 ("@nombre",        usuario.Nombre_90DI),
-                ("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolUpdate) ? idRolUpdate : 0),
+                ("@rol",           int.Parse(usuario.Rol_90DI)),
                 ("@email",         usuario.Email_90DI));
 
         public bool UpdateIdioma_90DI(int idUsuario, string idioma) =>
@@ -263,8 +259,11 @@ namespace DAL
         public bool BlockUser_90DI(int idUsuario) =>
             ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Bloqueo_90DI = 1 WHERE IdUsuario_90DI = @idUsuario");
 
-        public bool UnblockUser_90DI(int idUsuario) =>
-            ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Bloqueo_90DI = 0 WHERE IdUsuario_90DI = @idUsuario");
+        // Desbloquea y pone la clave inicial en la misma operación (solo si seguía bloqueado).
+        public bool UnblockUser_90DI(int idUsuario, string hashPassword) =>
+            ActualizarUsuario_90DI(idUsuario,
+                "UPDATE User_90DI SET Bloqueo_90DI = 0, Password_90DI = @password WHERE IdUsuario_90DI = @idUsuario AND Bloqueo_90DI = 1",
+                ("@password", hashPassword));
 
         public bool ActivateUser_90DI(int idUsuario) =>
             ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Activo_90DI = 1 WHERE IdUsuario_90DI = @idUsuario");
@@ -273,8 +272,7 @@ namespace DAL
             ActualizarUsuario_90DI(idUsuario, "UPDATE User_90DI SET Activo_90DI = 0 WHERE IdUsuario_90DI = @idUsuario");
 
         // UPDATE de un usuario pasando por el DV: verifica la fila antes de tocarla y recalcula
-        // su ValorDV en la misma transacción. Si la fila estaba adulterada sale la excepción
-        // para que la UI avise; cualquier otro error devuelve false, como antes.
+        // su ValorDV en la misma transacción. Cualquier error se registra y se relanza para que la UI avise.
         private bool ActualizarUsuario_90DI(int idUsuario, string sql, params (string Nombre, object Valor)[] parametros)
         {
             try
@@ -298,7 +296,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
     }
