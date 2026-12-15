@@ -10,6 +10,7 @@ namespace BLL
     {
         public RolesDAL_90DI _dal = new RolesDAL_90DI();
         private readonly BitacoraBLL_90DI _bitacora = new BitacoraBLL_90DI();
+        private readonly IntegridadBLL_90DI _integridad = new IntegridadBLL_90DI();
         public RolBLL_90DI() { }
 
         public List<Patente_90DI> GetAllPatentes_90DI()
@@ -211,6 +212,6 @@ namespace BLL
         }
 
         private bool EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(Func<bool> abm, string modulo) =>
-            _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(abm, modulo);
+            _integridad.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(abm, modulo);
     }
 }
