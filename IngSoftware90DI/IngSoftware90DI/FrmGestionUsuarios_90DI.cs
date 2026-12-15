@@ -291,10 +291,10 @@ namespace UI_90DI
 
         private void MostrarError(Exception ex)
         {
-            // Fila adulterada fuera del sistema: aviso genérico (el detalle quedó en la bitácora).
+            // Fila adulterada fuera del sistema: misma regla que el login (el detalle quedó en la bitácora).
             if (ex is FilaAdulteradaException_90DI rechazo)
             {
-                MessageBox.Show(rechazo.Message, FilaAdulteradaException_90DI.Titulo, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                IntegridadRotaUI_90DI.Manejar_90DI(rechazo);
                 return;
             }
 

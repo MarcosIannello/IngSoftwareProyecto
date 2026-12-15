@@ -12,6 +12,8 @@
   "login_msg_integridad_title": "Access Restricted",
   "dv_msg_abm_rechazado": "The change could not be saved: a data integrity issue was detected.\n\nPlease contact an administrator.",
   "dv_msg_abm_rechazado_title": "Integrity",
+  "dv_msg_abm_rechazado_admin": "The change could not be saved: a data integrity issue was detected.\n\nThe integrity screen will open next.",
+  "dv_msg_sesion_cerrada": "Your session will be closed.",
 
   "menu_usuarios": "Users",
   "menu_login": "Sign in",

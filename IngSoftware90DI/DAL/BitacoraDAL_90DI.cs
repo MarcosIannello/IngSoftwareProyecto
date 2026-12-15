@@ -16,9 +16,9 @@ namespace DAL
         {
             try
             {
-                return _dv.EjecutarConDV_90DI(dv =>
+                return _dv.EjecutarABMConDV_90DI(dv =>
                 {
-                    using var cmd = dv.Comando(
+                    using var cmd = dv.CrearComando_90DI(
                         """
                         INSERT INTO EVENTOS_90DI (Login, Fecha, Hora, Modulo, Evento, Criticidad)
                         VALUES (@Login, @Fecha, @Hora, @Modulo, @Evento, @Criticidad);
@@ -35,7 +35,7 @@ namespace DAL
                     if (scalar == null || scalar == DBNull.Value) return false;
                     logEvent_90DI.IdEvento_90DI = Convert.ToInt32(scalar);
 
-                    dv.Nuevas(TablasDV_90DI.Eventos, TablasDV_90DI.ColIdEvento, logEvent_90DI.IdEvento_90DI);
+                    dv.RegistrarFilasInsertadas_90DI(TablasDV_90DI.Eventos, TablasDV_90DI.ColIdEvento, logEvent_90DI.IdEvento_90DI);
                     return true;
                 });
             }

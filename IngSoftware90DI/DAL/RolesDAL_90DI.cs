@@ -158,13 +158,13 @@ namespace DAL
             catch (Exception ex) { LogError(nameof(HasPatente_90DI), ex); return false; }
         }
 
-        // Altas, bajas y modificaciones. Todas pasan por EjecutarConDV_90DI: antes de tocar
-        // una fila se verifica su DV (dv.Abrir) y, al final, se recalcula en la misma transacción.
+        // Altas, bajas y modificaciones. Todas pasan por EjecutarABMConDV_90DI: antes de tocar
+        // una fila se verifica su DV (dv.VerificarFilasAModificar_90DI) y, al final, se recalcula en la misma transacción.
 
         public bool InsertRol_90DI(Rol_90DI rol) =>
-            EscribirConDV_90DI(nameof(InsertRol_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(InsertRol_90DI), dv =>
             {
-                using var cmd = dv.Comando(
+                using var cmd = dv.CrearComando_90DI(
                     """
                     INSERT INTO Rol_90DI (Nombre_90DI, Descripcion_90DI, FechaAlta_90DI)
                     VALUES (@nombre, @descripcion, GETDATE());
@@ -178,9 +178,9 @@ namespace DAL
                 int idRol = Convert.ToInt32(scalar);
                 rol.IdRol_90DI = idRol;
 
-                dv.Nuevas(TablasDV_90DI.Rol,        TablasDV_90DI.ColIdRol, idRol);
-                dv.Abrir (TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
-                dv.Abrir (TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
+                dv.RegistrarFilasInsertadas_90DI(TablasDV_90DI.Rol,        TablasDV_90DI.ColIdRol, idRol);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
 
                 foreach (var p in rol.Patentes_90DI)
                 {
@@ -212,9 +212,9 @@ namespace DAL
             });
 
         public bool InsertPatente_90DI(Patente_90DI patente) =>
-            EscribirConDV_90DI(nameof(InsertPatente_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(InsertPatente_90DI), dv =>
             {
-                using var cmd = dv.Comando(
+                using var cmd = dv.CrearComando_90DI(
                     """
                     INSERT INTO Patente_90DI (Nombre_90DI, Descripcion_90DI, FechaAlta_90DI)
                     VALUES (@nombre, @descripcion, GETDATE());
@@ -227,14 +227,14 @@ namespace DAL
                 if (scalar == null || scalar == DBNull.Value) return false;
                 patente.IdPatente_90DI = Convert.ToInt32(scalar);
 
-                dv.Nuevas(TablasDV_90DI.Patente, TablasDV_90DI.ColIdPatente, patente.IdPatente_90DI);
+                dv.RegistrarFilasInsertadas_90DI(TablasDV_90DI.Patente, TablasDV_90DI.ColIdPatente, patente.IdPatente_90DI);
                 return true;
             });
 
         public bool InsertFamilia_90DI(Familia_90DI familia) =>
-            EscribirConDV_90DI(nameof(InsertFamilia_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(InsertFamilia_90DI), dv =>
             {
-                using var cmd = dv.Comando(
+                using var cmd = dv.CrearComando_90DI(
                     """
                     INSERT INTO Familia_90DI (Nombre_90DI, Descripcion_90DI, FechaAlta_90DI)
                     VALUES (@nombre, @descripcion, GETDATE());
@@ -248,9 +248,9 @@ namespace DAL
                 int idFamilia = Convert.ToInt32(scalar);
                 familia.IdFamilia_90DI = idFamilia;
 
-                dv.Nuevas(TablasDV_90DI.Familia,        TablasDV_90DI.ColIdFamilia,      idFamilia);
-                dv.Abrir (TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia,      idFamilia);
-                dv.Abrir (TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaPadre, idFamilia);
+                dv.RegistrarFilasInsertadas_90DI(TablasDV_90DI.Familia,        TablasDV_90DI.ColIdFamilia,      idFamilia);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia,      idFamilia);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaPadre, idFamilia);
 
                 foreach (var patente in familia.Patentes_90DI)
                 {
@@ -296,13 +296,13 @@ namespace DAL
         }
 
         public bool DeleteFamilia_90DI(int idFamilia, bool tienePatentes, bool tieneSubFamilias, bool tieneRoles) =>
-            EscribirConDV_90DI(nameof(DeleteFamilia_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(DeleteFamilia_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia,      idFamilia);
-                dv.Abrir(TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaPadre, idFamilia);
-                dv.Abrir(TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaHija,  idFamilia);
-                dv.Abrir(TablasDV_90DI.RolFamilia,     TablasDV_90DI.ColIdFamilia,      idFamilia);
-                dv.Abrir(TablasDV_90DI.Familia,        TablasDV_90DI.ColIdFamilia,      idFamilia);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia,      idFamilia);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaPadre, idFamilia);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaHija,  idFamilia);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia,     TablasDV_90DI.ColIdFamilia,      idFamilia);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.Familia,        TablasDV_90DI.ColIdFamilia,      idFamilia);
 
                 var sql = new System.Text.StringBuilder();
                 if (tienePatentes)
@@ -313,20 +313,20 @@ namespace DAL
                     sql.AppendLine("DELETE FROM Rol_Familia_90DI WHERE IdFamilia_90DI = @id;");
                 sql.AppendLine("DELETE FROM Familia_90DI WHERE IdFamilia_90DI = @id;");
 
-                using var cmd = dv.Comando(sql.ToString());
+                using var cmd = dv.CrearComando_90DI(sql.ToString());
                 cmd.Parameters.AddWithValue("@id", idFamilia);
                 cmd.ExecuteNonQuery();
                 return true;
             });
 
         public bool DeleteRol_90DI(int idRol) =>
-            EscribirConDV_90DI(nameof(DeleteRol_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(DeleteRol_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
-                dv.Abrir(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
-                dv.Abrir(TablasDV_90DI.Rol,        TablasDV_90DI.ColIdRol, idRol);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.Rol,        TablasDV_90DI.ColIdRol, idRol);
 
-                using var cmd = dv.Comando(
+                using var cmd = dv.CrearComando_90DI(
                     """
                     DELETE FROM Rol_Patente_90DI WHERE IdRol_90DI = @idRol;
                     DELETE FROM Rol_Familia_90DI WHERE IdRol_90DI = @idRol;
@@ -338,13 +338,13 @@ namespace DAL
             });
 
         public bool UpdateRol_90DI(Rol_90DI rol) =>
-            EscribirConDV_90DI(nameof(UpdateRol_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(UpdateRol_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.Rol,        TablasDV_90DI.ColIdRol, rol.IdRol_90DI);
-                dv.Abrir(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, rol.IdRol_90DI);
-                dv.Abrir(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, rol.IdRol_90DI);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.Rol,        TablasDV_90DI.ColIdRol, rol.IdRol_90DI);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, rol.IdRol_90DI);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, rol.IdRol_90DI);
 
-                using var cmd = dv.Comando(
+                using var cmd = dv.CrearComando_90DI(
                     """
                     UPDATE Rol_90DI
                     SET Nombre_90DI      = @nombre,
@@ -388,13 +388,13 @@ namespace DAL
             });
 
         public bool UpdateFamilia_90DI(Familia_90DI familia) =>
-            EscribirConDV_90DI(nameof(UpdateFamilia_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(UpdateFamilia_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.Familia,        TablasDV_90DI.ColIdFamilia,      familia.IdFamilia_90DI);
-                dv.Abrir(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia,      familia.IdFamilia_90DI);
-                dv.Abrir(TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaPadre, familia.IdFamilia_90DI);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.Familia,        TablasDV_90DI.ColIdFamilia,      familia.IdFamilia_90DI);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia,      familia.IdFamilia_90DI);
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaFamilia, TablasDV_90DI.ColIdFamiliaPadre, familia.IdFamilia_90DI);
 
-                using var cmd = dv.Comando(
+                using var cmd = dv.CrearComando_90DI(
                     """
                     UPDATE Familia_90DI
                     SET Nombre_90DI      = @nombre,
@@ -446,10 +446,10 @@ namespace DAL
             });
 
         public bool AsignarPatenteARol_90DI(int idRol, int idPatente) =>
-            EscribirConDV_90DI(nameof(AsignarPatenteARol_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(AsignarPatenteARol_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.Comando(
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
+                using var cmd = dv.CrearComando_90DI(
                     """
                     IF NOT EXISTS (SELECT 1 FROM Rol_Patente_90DI WHERE IdRol_90DI = @idRol AND IdPatente_90DI = @idPatente)
                         INSERT INTO Rol_Patente_90DI (IdRol_90DI, IdPatente_90DI) VALUES (@idRol, @idPatente)
@@ -461,10 +461,10 @@ namespace DAL
             });
 
         public bool AsignarFamiliaARol_90DI(int idRol, int idFamilia) =>
-            EscribirConDV_90DI(nameof(AsignarFamiliaARol_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(AsignarFamiliaARol_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.Comando(
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
+                using var cmd = dv.CrearComando_90DI(
                     """
                     IF NOT EXISTS (SELECT 1 FROM Rol_Familia_90DI WHERE IdRol_90DI = @idRol AND IdFamilia_90DI = @idFamilia)
                         INSERT INTO Rol_Familia_90DI (IdRol_90DI, IdFamilia_90DI) VALUES (@idRol, @idFamilia)
@@ -476,10 +476,10 @@ namespace DAL
             });
 
         public bool AsignarPatenteAFamilia_90DI(int idFamilia, int idPatente) =>
-            EscribirConDV_90DI(nameof(AsignarPatenteAFamilia_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(AsignarPatenteAFamilia_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia, idFamilia);
-                using var cmd = dv.Comando(
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia, idFamilia);
+                using var cmd = dv.CrearComando_90DI(
                     """
                     IF NOT EXISTS (SELECT 1 FROM Familia_Patente_90DI WHERE IdFamilia_90DI = @idFamilia AND IdPatente_90DI = @idPatente)
                         INSERT INTO Familia_Patente_90DI (IdFamilia_90DI, IdPatente_90DI) VALUES (@idFamilia, @idPatente)
@@ -491,20 +491,20 @@ namespace DAL
             });
 
         public bool RemoverPatenteDeRol_90DI(int idRol, int idPatente) =>
-            EscribirConDV_90DI(nameof(RemoverPatenteDeRol_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(RemoverPatenteDeRol_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.Comando("DELETE FROM Rol_Patente_90DI WHERE IdRol_90DI = @idRol AND IdPatente_90DI = @idPatente");
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
+                using var cmd = dv.CrearComando_90DI("DELETE FROM Rol_Patente_90DI WHERE IdRol_90DI = @idRol AND IdPatente_90DI = @idPatente");
                 cmd.Parameters.AddWithValue("@idRol",     idRol);
                 cmd.Parameters.AddWithValue("@idPatente", idPatente);
                 return cmd.ExecuteNonQuery() > 0;
             });
 
         public bool RemoverFamiliaDeRol_90DI(int idRol, int idFamilia) =>
-            EscribirConDV_90DI(nameof(RemoverFamiliaDeRol_90DI), dv =>
+            EjecutarABMRolesConDV_90DI(nameof(RemoverFamiliaDeRol_90DI), dv =>
             {
-                dv.Abrir(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.Comando("DELETE FROM Rol_Familia_90DI WHERE IdRol_90DI = @idRol AND IdFamilia_90DI = @idFamilia");
+                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
+                using var cmd = dv.CrearComando_90DI("DELETE FROM Rol_Familia_90DI WHERE IdRol_90DI = @idRol AND IdFamilia_90DI = @idFamilia");
                 cmd.Parameters.AddWithValue("@idRol",     idRol);
                 cmd.Parameters.AddWithValue("@idFamilia", idFamilia);
                 return cmd.ExecuteNonQuery() > 0;
@@ -512,11 +512,11 @@ namespace DAL
 
         // Corre el ABM dentro de la transacción del DV. Una fila adulterada sale como excepción
         // para que la UI avise; cualquier otro error devuelve false, como antes.
-        private bool EscribirConDV_90DI(string metodo, Func<TransaccionDV_90DI, bool> abm)
+        private bool EjecutarABMRolesConDV_90DI(string metodo, Func<TransaccionDV_90DI, bool> abm)
         {
             try
             {
-                return _dv.EjecutarConDV_90DI(abm);
+                return _dv.EjecutarABMConDV_90DI(abm);
             }
             catch (FilaAdulteradaException_90DI)
             {

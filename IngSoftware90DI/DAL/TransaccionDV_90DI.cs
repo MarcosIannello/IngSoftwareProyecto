@@ -4,21 +4,22 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL
 {
-    // Transacción de un ABM sobre tablas protegidas por el DV. La abre y la cierra
-    // IntegridadDAL_90DI.EjecutarConDV_90DI; el ABM la usa para crear sus comandos y para
+    // Transacción de un ABM sobre tablas protegidas por el DV. La abre y la confirma
+    // IntegridadDAL_90DI.EjecutarABMConDV_90DI; el ABM la usa para crear sus comandos y para
     // avisar qué filas va a tocar:
-    //   Abrir(...)  antes de modificar o borrar: verifica esas filas contra su ValorDV_90DI.
-    //   Nuevas(...) filas que el ABM acaba de insertar (id nuevo): no hay nada que verificar.
-    // Al final se recalcula el ValorDV de todas esas filas y se ajusta el total en la maestra,
-    // todo dentro de la misma transacción que el ABM.
+    //   VerificarFilasAModificar_90DI(...)  antes de modificar o borrar: compara esas filas con su ValorDV_90DI.
+    //   RegistrarFilasInsertadas_90DI(...)  filas que el ABM acaba de insertar: no hay nada que verificar.
+    // Al final, RecalcularDVYActualizarMaestra_90DI recalcula el ValorDV de todas esas filas y ajusta
+    // el total en la maestra, dentro de la misma transacción que el ABM.
     public sealed class TransaccionDV_90DI
     {
         private readonly SqlConnection  _con;
         private readonly SqlTransaction _tx;
 
-        // Alcances a recalcular al final (sin repetir) y diferencia acumulada por tabla
-        private readonly List<(string Tabla, string Columna, string Valor)> _alcances = new();
-        private readonly Dictionary<string, (decimal Suma, int Filas)> _diferencia = new(StringComparer.OrdinalIgnoreCase);
+        // Filas a las que hay que recalcularles el ValorDV al final (sin repetir)
+        private readonly List<(string Tabla, string Columna, string Valor)> _filasARecalcular = new();
+        // Cuánto cambia el total de cada tabla en la maestra: suma de ValorDV y cantidad de filas
+        private readonly Dictionary<string, (decimal Suma, int Filas)> _diferenciaMaestra = new(StringComparer.OrdinalIgnoreCase);
 
         internal TransaccionDV_90DI(SqlConnection con, SqlTransaction tx)
         {
@@ -26,7 +27,7 @@ namespace DAL
             _tx  = tx;
         }
 
-        public SqlCommand Comando(string sql)
+        public SqlCommand CrearComando_90DI(string sql)
         {
             var cmd = _con.CreateCommand();
             cmd.Transaction = _tx;
@@ -34,49 +35,52 @@ namespace DAL
             return cmd;
         }
 
-        // Verifica que las filas donde [columna] = valor coincidan con su ValorDV_90DI y descuenta
-        // su valor del total. Si alguna no coincide la modificaron a mano: el SP tira el error 50010
-        // y EjecutarConDV_90DI cancela todo el ABM.
-        public void Abrir(string tabla, string columna, object valor)
+        // Antes de modificar o borrar. Compara las filas donde [columna] = valor con su ValorDV_90DI:
+        // si alguna no coincide la modificaron a mano, el SP tira el error 50010 y se cancela todo el ABM.
+        // Si coinciden, les pone ValorDV en NULL y descuenta su valor del total de la maestra.
+        public void VerificarFilasAModificar_90DI(string tabla, string columna, object valor)
         {
-            var texto = Texto(valor);
-            var (suma, filas) = EjecutarSP("sp_DV_Abrir_" + tabla, columna, texto);
-            Acumular(tabla, -suma, -filas);
-            Registrar(tabla, columna, texto);
+            var texto = ValorComoTexto(valor);
+            var (sumaVieja, filas) = EjecutarSPDeFilas("sp_DV_Abrir_" + tabla, columna, texto);
+            AcumularDiferenciaMaestra(tabla, -sumaVieja, -filas);
+            AgregarFilasARecalcular(tabla, columna, texto);
         }
 
-        public void Nuevas(string tabla, string columna, object valor) =>
-            Registrar(tabla, columna, Texto(valor));
+        // Después de un INSERT: las filas nuevas solo se anotan para calcularles el ValorDV al final.
+        public void RegistrarFilasInsertadas_90DI(string tabla, string columna, object valor) =>
+            AgregarFilasARecalcular(tabla, columna, ValorComoTexto(valor));
 
-        // Calcula el ValorDV de las filas abiertas o nuevas y actualiza la maestra.
-        internal void Cerrar()
+        // Al terminar el ABM: calcula el ValorDV de las filas verificadas o insertadas y
+        // ajusta la maestra con la diferencia (total - valores viejos + valores nuevos).
+        internal void RecalcularDVYActualizarMaestra_90DI()
         {
-            foreach (var (tabla, columna, valor) in _alcances)
+            foreach (var (tabla, columna, valor) in _filasARecalcular)
             {
-                var (suma, filas) = EjecutarSP("sp_DV_Cerrar_" + tabla, columna, valor);
-                Acumular(tabla, suma, filas);
+                var (sumaNueva, filas) = EjecutarSPDeFilas("sp_DV_Cerrar_" + tabla, columna, valor);
+                AcumularDiferenciaMaestra(tabla, sumaNueva, filas);
             }
 
-            foreach (var (tabla, dif) in _diferencia)
+            foreach (var (tabla, dif) in _diferenciaMaestra)
             {
                 if (dif.Suma == 0 && dif.Filas == 0) continue;
 
-                using var cmd = Comando("dbo.sp_DV_ActualizarMaestro_90DI");
+                using var cmd = CrearComando_90DI("dbo.sp_DV_ActualizarMaestro_90DI");
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.Add("@NombreTabla", SqlDbType.NVarChar, 100).Value = tabla;
-                cmd.Parameters.Add(Decimal38("@Delta", dif.Suma));
+                cmd.Parameters.Add(ParametroDecimal38("@Delta", dif.Suma));
                 cmd.Parameters.Add("@DeltaFilas", SqlDbType.Int).Value = dif.Filas;
                 cmd.ExecuteNonQuery();
             }
         }
 
-        private (decimal Suma, int Filas) EjecutarSP(string sp, string columna, string valor)
+        // Ejecuta sp_DV_Abrir_<Tabla> o sp_DV_Cerrar_<Tabla>; devuelve la suma de ValorDV y la cantidad de filas.
+        private (decimal Suma, int Filas) EjecutarSPDeFilas(string sp, string columna, string valor)
         {
-            using var cmd = Comando("dbo." + sp);
+            using var cmd = CrearComando_90DI("dbo." + sp);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.Add("@Columna", SqlDbType.NVarChar, 128).Value = columna;
             cmd.Parameters.Add("@Valor",   SqlDbType.NVarChar, 400).Value = valor;
-            var suma  = cmd.Parameters.Add(Decimal38("@Suma", 0m));
+            var suma  = cmd.Parameters.Add(ParametroDecimal38("@Suma", 0m));
             var filas = cmd.Parameters.Add("@Filas", SqlDbType.Int);
             suma.Direction  = ParameterDirection.Output;
             filas.Direction = ParameterDirection.Output;
@@ -85,22 +89,22 @@ namespace DAL
             return (Convert.ToDecimal(suma.Value), Convert.ToInt32(filas.Value));
         }
 
-        private void Registrar(string tabla, string columna, string valor)
+        private void AgregarFilasARecalcular(string tabla, string columna, string valor)
         {
-            if (!_alcances.Contains((tabla, columna, valor)))
-                _alcances.Add((tabla, columna, valor));
+            if (!_filasARecalcular.Contains((tabla, columna, valor)))
+                _filasARecalcular.Add((tabla, columna, valor));
         }
 
-        private void Acumular(string tabla, decimal suma, int filas)
+        private void AcumularDiferenciaMaestra(string tabla, decimal suma, int filas)
         {
-            _diferencia.TryGetValue(tabla, out var actual);
-            _diferencia[tabla] = (actual.Suma + suma, actual.Filas + filas);
+            _diferenciaMaestra.TryGetValue(tabla, out var actual);
+            _diferenciaMaestra[tabla] = (actual.Suma + suma, actual.Filas + filas);
         }
 
-        private static SqlParameter Decimal38(string nombre, decimal valor) =>
+        private static SqlParameter ParametroDecimal38(string nombre, decimal valor) =>
             new(nombre, SqlDbType.Decimal) { Precision = 38, Scale = 0, Value = valor };
 
-        private static string Texto(object valor) =>
+        private static string ValorComoTexto(object valor) =>
             Convert.ToString(valor, CultureInfo.InvariantCulture) ?? "";
     }
 }

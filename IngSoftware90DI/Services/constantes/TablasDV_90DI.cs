@@ -15,7 +15,7 @@ namespace Services_90DI.constantes
         public const string FamiliaPatente = "Familia_Patente_90DI";
         public const string FamiliaFamilia = "Familia_Familia_90DI";
 
-        // Columnas que usan los ABM para decir qué filas tocan (TransaccionDV_90DI.Abrir/Nuevas)
+        // Columnas que usan los ABM para decir qué filas tocan (TransaccionDV_90DI.VerificarFilasAModificar_90DI / RegistrarFilasInsertadas_90DI)
         public const string ColIdUsuario      = "IdUsuario_90DI";
         public const string ColIdEvento       = "Id_Evento";
         public const string ColIdPatente      = "IdPatente_90DI";
@@ -26,7 +26,7 @@ namespace Services_90DI.constantes
 
         // Las tablas que el código da por protegidas. Si alguna falta en el resultado de la
         // verificación (por ejemplo, la sacaron de DigitoVerificadorMaestro_90DI) se trata como ERROR.
-        public static readonly string[] Todas =
+        public static readonly string[] TodasLasProtegidas =
             { Patente, User, Rol, Familia, Eventos, RolPatente, RolFamilia, FamiliaPatente, FamiliaFamilia };
     }
 }

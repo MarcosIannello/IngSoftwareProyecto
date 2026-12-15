@@ -29,7 +29,7 @@ namespace BLL
 
         public bool CreateFamilia_90DI(Familia_90DI familia)
         {
-            var result = ConDV_90DI(() => _dal.InsertFamilia_90DI(familia), Modulos_90DI.Familias);
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.InsertFamilia_90DI(familia), Modulos_90DI.Familias);
             if (result)
             {
                 _bitacora.CreateLogEvent_90DI(new Event_90DI
@@ -88,7 +88,7 @@ namespace BLL
 
         public bool CreateRol_90DI(Rol_90DI rol)
         {
-            var result = ConDV_90DI(() => _dal.InsertRol_90DI(rol), Modulos_90DI.Roles);
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.InsertRol_90DI(rol), Modulos_90DI.Roles);
             if (result)
             {
                 _bitacora.CreateLogEvent_90DI(new Event_90DI
@@ -106,7 +106,7 @@ namespace BLL
 
         public bool UpdateRol_90DI(Rol_90DI rol)
         {
-            var result = ConDV_90DI(() => _dal.UpdateRol_90DI(rol), Modulos_90DI.Roles);
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateRol_90DI(rol), Modulos_90DI.Roles);
             if (result)
             {
                 _bitacora.CreateLogEvent_90DI(new Event_90DI
@@ -132,7 +132,7 @@ namespace BLL
             bool tieneRoles       = _dal.GetAllRoles_90DI()
                                         .Any(r => r.Familias_90DI.Any(f => f.IdFamilia_90DI == idFamilia));
 
-            var result = ConDV_90DI(() => _dal.DeleteFamilia_90DI(idFamilia, tienePatentes, tieneSubFamilias, tieneRoles), Modulos_90DI.Familias);
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.DeleteFamilia_90DI(idFamilia, tienePatentes, tieneSubFamilias, tieneRoles), Modulos_90DI.Familias);
             if (result)
             {
                 _bitacora.CreateLogEvent_90DI(new Event_90DI
@@ -150,7 +150,7 @@ namespace BLL
 
         public bool DeleteRol_90DI(int idRol, string nombreRol)
         {
-            var result = ConDV_90DI(() => _dal.DeleteRol_90DI(idRol), Modulos_90DI.Roles);
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.DeleteRol_90DI(idRol), Modulos_90DI.Roles);
             if (result)
             {
                 _bitacora.CreateLogEvent_90DI(new Event_90DI
@@ -168,7 +168,7 @@ namespace BLL
 
         public bool UpdateFamilia_90DI(Familia_90DI familia)
         {
-            var result = ConDV_90DI(() => _dal.UpdateFamilia_90DI(familia), Modulos_90DI.Familias);
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateFamilia_90DI(familia), Modulos_90DI.Familias);
             if (result)
             {
                 _bitacora.CreateLogEvent_90DI(new Event_90DI
@@ -184,7 +184,7 @@ namespace BLL
             return result;
         }
 
-        private bool ConDV_90DI(Func<bool> abm, string modulo) =>
-            _bitacora.RegistrarRechazoDV_90DI(abm, modulo);
+        private bool EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(Func<bool> abm, string modulo) =>
+            _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(abm, modulo);
     }
 }

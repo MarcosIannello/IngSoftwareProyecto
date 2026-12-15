@@ -33,7 +33,7 @@ namespace BLL_90DI
         // Corre un ABM y, si el DV lo rechazó porque la fila estaba adulterada, deja constancia
         // en la bitácora (con tabla y fila, para el admin) antes de dejar pasar la excepción.
         // login: para cuando todavía no hay sesión (bloqueo por intentos fallidos).
-        public T RegistrarRechazoDV_90DI<T>(Func<T> abm, string modulo, string? login = null)
+        public T EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI<T>(Func<T> abm, string modulo, string? login = null)
         {
             try
             {

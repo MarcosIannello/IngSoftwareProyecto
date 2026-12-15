@@ -12,6 +12,8 @@
   "login_msg_integridad_title": "Acceso Restringido",
   "dv_msg_abm_rechazado": "No se pudo guardar el cambio: se detectó un problema de integridad en los datos.\n\nPor favor, comuníquese con un administrador.",
   "dv_msg_abm_rechazado_title": "Integridad",
+  "dv_msg_abm_rechazado_admin": "No se pudo guardar el cambio: se detectó un problema de integridad en los datos.\n\nA continuación se abre la pantalla de integridad.",
+  "dv_msg_sesion_cerrada": "La sesión se va a cerrar.",
 
   "menu_usuarios": "Usuarios",
   "menu_login": "Iniciar sesión",

@@ -124,7 +124,7 @@ namespace Capital_
                 }
 
                 // Verificamos de nuevo sobre la base ya restaurada.
-                var nuevos          = _integridad.Verificar_90DI();
+                var nuevos          = _integridad.VerificarTodasLasTablas_90DI();
                 var nuevosCorruptos = nuevos.Where(r => !r.EsIntegro).ToList();
                 MostrarResultados(nuevos);
 
@@ -172,7 +172,7 @@ namespace Capital_
 
             try
             {
-                bool ok = _integridad.RecalcularTodo_90DI();
+                bool ok = _integridad.RecalcularDVTodasLasTablas_90DI();
 
                 if (!ok)
                 {
@@ -184,7 +184,7 @@ namespace Capital_
                     return;
                 }
 
-                var nuevos         = _integridad.Verificar_90DI();
+                var nuevos         = _integridad.VerificarTodasLasTablas_90DI();
                 var nuevosCorruptos = nuevos.Where(r => !r.EsIntegro).ToList();
                 MostrarResultados(nuevos);
 

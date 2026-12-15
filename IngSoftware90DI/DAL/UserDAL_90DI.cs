@@ -181,9 +181,9 @@ namespace DAL
         {
             try
             {
-                return _dv.EjecutarConDV_90DI(dv =>
+                return _dv.EjecutarABMConDV_90DI(dv =>
                 {
-                    using var cmd = dv.Comando(
+                    using var cmd = dv.CrearComando_90DI(
                         """
                             INSERT INTO User_90DI
                                 (NombreUsuario_90DI, Password_90DI,
@@ -212,7 +212,7 @@ namespace DAL
                     if (scalar == null || scalar == DBNull.Value) return false;
                     usuario.IdUsuario_90DI = Convert.ToInt32(scalar);
 
-                    dv.Nuevas(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, usuario.IdUsuario_90DI);
+                    dv.RegistrarFilasInsertadas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, usuario.IdUsuario_90DI);
                     return true;
                 });
             }
@@ -277,11 +277,11 @@ namespace DAL
         {
             try
             {
-                return _dv.EjecutarConDV_90DI(dv =>
+                return _dv.EjecutarABMConDV_90DI(dv =>
                 {
-                    dv.Abrir(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, idUsuario);
+                    dv.VerificarFilasAModificar_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, idUsuario);
 
-                    using var cmd = dv.Comando(sql);
+                    using var cmd = dv.CrearComando_90DI(sql);
                     foreach (var (nombre, valor) in parametros)
                         cmd.Parameters.AddWithValue(nombre, valor);
                     cmd.Parameters.AddWithValue("@idUsuario", idUsuario);

@@ -68,7 +68,7 @@ namespace BLL_90DI
 
                     if (_intentos >= MAX_INTENTOS)
                     {
-                        _bitacora.RegistrarRechazoDV_90DI(() => _dal.BlockUser_90DI(user.IdUsuario_90DI),
+                        _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.BlockUser_90DI(user.IdUsuario_90DI),
                                                           Modulos_90DI.Login, user.NombreUsuario_90DI);
                         _intentos = 0;
                         return new User_90DI { Bloqueo_90DI = true };
@@ -104,7 +104,7 @@ namespace BLL_90DI
         public bool updatePassword_90DI(int idUsuario, string password)
         {
             var hashPassword = getHashPassword_90DI(password);
-            var result = ConDV_90DI(() => _dal.UpdatePassword_90DI(idUsuario, hashPassword));
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdatePassword_90DI(idUsuario, hashPassword));
             if (result)
                 CreateLogEvent_90DI("Contraseña actualizada para el usuario ID: " + idUsuario, 2);
             return result;
@@ -112,7 +112,7 @@ namespace BLL_90DI
 
         public bool UpdateIdioma_90DI(int idUsuario, string idioma, bool registrarBitacora = true)
         {
-            var result = ConDV_90DI(() => _dal.UpdateIdioma_90DI(idUsuario, idioma));
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateIdioma_90DI(idUsuario, idioma));
             if (result && registrarBitacora)
                 CreateLogEvent_90DI($"Cambio de idioma a '{idioma}' para usuario ID: {idUsuario}", 3);
             return result;
@@ -148,7 +148,7 @@ namespace BLL_90DI
 
                 user.Password_90DI = getHashPassword_90DI(user.Password_90DI);
 
-                var response = ConDV_90DI(() => _dal.CreateUser_90DI(user));
+                var response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.CreateUser_90DI(user));
                 if (response)
                     CreateLogEvent_90DI("Usuario creado exitosamente: " + user.NombreUsuario_90DI, 2, verificarResultado: true);
                 return response;
@@ -172,7 +172,7 @@ namespace BLL_90DI
 
             // El desbloqueo y la clave inicial (DNI + Apellido) se guardan en una sola operación.
             var hashInicial = getHashPassword_90DI(actual.DNI_90DI + actual.Apellidos_90DI);
-            var response = ConDV_90DI(() => _dal.UnblockUser_90DI(actual.IdUsuario_90DI, hashInicial));
+            var response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UnblockUser_90DI(actual.IdUsuario_90DI, hashInicial));
             if (response)
             {
                 _intentos = 0;
@@ -191,7 +191,7 @@ namespace BLL_90DI
                 if (dniDuplicado)
                     throw new InvalidOperationException("USER_DNI_DUPLICATE");
 
-                var response = ConDV_90DI(() => _dal.UpdateUser_90DI(user));
+                var response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateUser_90DI(user));
                 if (response)
                     CreateLogEvent_90DI("Usuario actualizado exitosamente: " + user.NombreUsuario_90DI, 2, verificarResultado: true);
                 return response;
@@ -211,18 +211,18 @@ namespace BLL_90DI
             bool response;
             if (user.Activo_90DI)
             {
-                response = ConDV_90DI(() => _dal.DesactivateUser_90DI(user.IdUsuario_90DI));
+                response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.DesactivateUser_90DI(user.IdUsuario_90DI));
             }
             else
             {
-                response = ConDV_90DI(() => _dal.ActivateUser_90DI(user.IdUsuario_90DI));
+                response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.ActivateUser_90DI(user.IdUsuario_90DI));
             }
             if (response) CreateLogEvent_90DI("Estado de usuario actualizado: " + user.NombreUsuario_90DI, 1, verificarResultado: true);
             return response;
         }
 
-        private bool ConDV_90DI(Func<bool> abm) =>
-            _bitacora.RegistrarRechazoDV_90DI(abm, Modulos_90DI.Usuarios);
+        private bool EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(Func<bool> abm) =>
+            _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(abm, Modulos_90DI.Usuarios);
 
         private void CreateLogEvent_90DI(string evento, byte criticidad = 3, bool verificarResultado = false)
         {
