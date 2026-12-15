@@ -1,3 +1,4 @@
+using Service_90DI;
 using DAL;
 using Services_90DI.entities;
 using Services_90DI.constantes;
@@ -38,6 +39,30 @@ namespace BLL_90DI
             }
 
             return resultados;
+        }
+
+        // Corre un ABM y, si el DV lo rechazó porque la fila estaba adulterada, deja constancia
+        // en la bitácora (con tabla y fila, para el admin) antes de dejar pasar la excepción.
+        // login: para cuando todavía no hay sesión (bloqueo por intentos fallidos).
+        public T EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI<T>(Func<T> abm, string modulo, string? login = null)
+        {
+            try
+            {
+                return abm();
+            }
+            catch (FilaAdulteradaException_90DI ex)
+            {
+                Bitacora.CreateLogEvent_90DI(new Event_90DI
+                {
+                    Login_90DI      = login ?? SessionManager_90DI.Instancia_90DI.userActual_90DI.NombreUsuario_90DI,
+                    Fecha_90DI      = DateTime.Now,
+                    Hora_90DI       = DateTime.Now.TimeOfDay,
+                    Modulo_90DI     = modulo,
+                    Evento_90DI     = $"ABM rechazado por integridad: fila {ex.Fila_90DI} de {ex.Tabla_90DI} modificada fuera del sistema",
+                    Criticidad_90DI = 3
+                });
+                throw;
+            }
         }
 
         // true solo si todas las tablas dieron INTEGRO (un ERROR también cuenta como problema).

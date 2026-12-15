@@ -11,6 +11,7 @@ namespace BLL_90DI
     {
         private readonly UserDAL_90DI _dal = new UserDAL_90DI();
         private readonly BitacoraBLL_90DI _bitacora = new BitacoraBLL_90DI();
+        private readonly IntegridadBLL_90DI _integridad = new IntegridadBLL_90DI();
 
         private const int MAX_INTENTOS = 3;
 
@@ -66,7 +67,7 @@ namespace BLL_90DI
 
                     if (intentos >= MAX_INTENTOS)
                     {
-                        _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.BlockUser_90DI(user.IdUsuario_90DI),
+                        _integridad.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.BlockUser_90DI(user.IdUsuario_90DI),
                                                           Modulos_90DI.Login, user.NombreUsuario_90DI);
                         _intentosFallidos.Remove(user.IdUsuario_90DI);
                         return new User_90DI { Bloqueo_90DI = true };
@@ -233,7 +234,7 @@ namespace BLL_90DI
         }
 
         private bool EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(Func<bool> abm) =>
-            _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(abm, Modulos_90DI.Usuarios);
+            _integridad.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(abm, Modulos_90DI.Usuarios);
 
         private void CreateLogEvent_90DI(string evento, byte criticidad = 3, bool verificarResultado = false)
         {
