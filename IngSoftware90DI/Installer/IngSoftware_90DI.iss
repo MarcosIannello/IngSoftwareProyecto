@@ -8,7 +8,7 @@
 ;    - provision-db.ps1             (incluido en el repo)
 ; ============================================================================
 #define AppName      "IngSoftware_90DI"
-#define AppVersion   "1.0"
+#define AppVersion   "0.0.0"
 #define Publisher    "UAI - Ingenieria de Software"
 #define ExeName      "UI_90DI.exe"
 
@@ -18,7 +18,7 @@ AppVersion={#AppVersion}
 AppPublisher={#Publisher}
 DefaultDirName={autopf}\IngSoftware_90DI
 DefaultGroupName={#AppName}
-OutputBaseFilename=IngSoftware_90DI
+OutputBaseFilename=IngSoftware_90DI_v000
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64compatible
