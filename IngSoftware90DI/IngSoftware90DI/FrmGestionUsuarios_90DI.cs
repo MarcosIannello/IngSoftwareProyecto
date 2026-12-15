@@ -62,10 +62,12 @@ namespace UI_90DI
             chkBlock.AutoCheck = false;
             chkActiveUSer.AutoCheck = false;
             rdbBlocked.AutoSize = true;
-            rdbBlocked.Location = new Point(rdbActive.Left - 170, rdbActive.Top);
+            // Con el mismo paso que hay entre los otros radios: medido en px ya escalados, así no se
+            // pisan a otra escala de DPI (un número fijo sí).
+            rdbBlocked.Location = new Point(rdbActive.Left - (rdbTodos.Left - rdbActive.Left), rdbActive.Top);
             rdbBlocked.CheckedChanged += (_, _) => { if (rdbBlocked.Checked) AplicarFiltroGrid(); };
             Controls.Add(rdbBlocked);
-            btnBuscar.Location = new Point(btnAplicar.Left - 170, btnAplicar.Top);
+            btnBuscar.Location = new Point(btnAplicar.Left - (btnCancelar.Left - btnAplicar.Left), btnAplicar.Top);
             btnBuscar.Size = btnAplicar.Size;
             btnBuscar.Click += (_, _) => { if (viewMode) searchByQuery(); };
             Controls.Add(btnBuscar);

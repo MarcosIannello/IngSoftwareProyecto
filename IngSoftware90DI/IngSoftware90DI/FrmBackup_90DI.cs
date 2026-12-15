@@ -165,6 +165,12 @@ namespace UI_90DI
             RefrescarUltimoBackup();
         }
 
+        protected override void OnLoad(EventArgs e)
+        {
+            LayoutHelper_90DI.AjustarAPantalla_90DI(this);
+            base.OnLoad(e);
+        }
+
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             LanguageManager_90DI.Current_90DI.Unsubscribe_90DI(this);

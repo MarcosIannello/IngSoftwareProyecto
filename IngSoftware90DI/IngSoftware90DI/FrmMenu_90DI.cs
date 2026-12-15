@@ -187,26 +187,32 @@ namespace UI_90DI
         private FrmAdminFamilias? _frmFamilias;
         private FrmAdminROLES_90DI? _frmRoles;
 
-        // Si Familias y Roles están abiertos a la vez, los acomoda uno al lado del otro:
-        // Familias a la izquierda y Roles a la derecha, cada uno con la mitad de la
-        // pantalla (sin tapar la barra de tareas).
-        private void TileFormsHalfScreen()
+        // Si Familias y Roles están abiertos a la vez y los dos entran completos en media
+        // pantalla, van uno al lado del otro (Familias a la izquierda). Si no entran (en
+        // 1920x1080 al 100% ya no entran), cada uno queda maximizado: mejor que partirlos
+        // con scroll horizontal.
+        private void AcomodarFamiliasYRoles()
         {
-            var screen = Screen.PrimaryScreen!.WorkingArea;
-            int halfW = screen.Width / 2;
+            var abiertos = new Form?[] { _frmFamilias, _frmRoles }
+                .Where(f => f != null && !f.IsDisposed && f.Visible)
+                .Cast<Form>()
+                .ToList();
 
-            // Solo si están los dos abiertos
-            if (_frmFamilias != null && !_frmFamilias.IsDisposed && _frmFamilias.Visible &&
-                _frmRoles != null && !_frmRoles.IsDisposed && _frmRoles.Visible)
+            var area = Screen.FromControl(this).WorkingArea;
+            var mitad = new Size(area.Width / 2, area.Height);
+            bool ladoALado = abiertos.Count == 2 && abiertos.All(f => LayoutHelper_90DI.EntraEn_90DI(f, mitad));
+
+            for (int i = 0; i < abiertos.Count; i++)
             {
-                // Hay que pasarlo a Normal, si está maximizado ignora Bounds
-                _frmFamilias.WindowState = FormWindowState.Normal;
-                _frmFamilias.StartPosition = FormStartPosition.Manual;
-                _frmFamilias.Bounds = new Rectangle(screen.Left, screen.Top, halfW, screen.Height);
+                if (!ladoALado)
+                {
+                    abiertos[i].WindowState = FormWindowState.Maximized;
+                    continue;
+                }
 
-                _frmRoles.WindowState = FormWindowState.Normal;
-                _frmRoles.StartPosition = FormStartPosition.Manual;
-                _frmRoles.Bounds = new Rectangle(screen.Left + halfW, screen.Top, halfW, screen.Height);
+                // Maximizado ignora Bounds.
+                abiertos[i].WindowState = FormWindowState.Normal;
+                abiertos[i].Bounds = new Rectangle(area.Left + i * mitad.Width, area.Top, mitad.Width, mitad.Height);
             }
         }
 
@@ -218,7 +224,7 @@ namespace UI_90DI
 
             _frmFamilias.Show();
             _frmFamilias.BringToFront();
-            TileFormsHalfScreen();
+            AcomodarFamiliasYRoles();
         }
 
         // Abre el ABM de Roles. Si ya estaba abierto, reusa esa instancia.
@@ -229,7 +235,7 @@ namespace UI_90DI
 
             _frmRoles.Show();
             _frmRoles.BringToFront();
-            TileFormsHalfScreen();
+            AcomodarFamiliasYRoles();
         }
 
         // Abre la pantalla de backup (hacer uno nuevo o restaurar el último). Solo la ve el admin.
@@ -243,7 +249,7 @@ namespace UI_90DI
 
         private void FrmMenu_90DI_Load(object sender, EventArgs e)
         {
-            this.WindowState = FormWindowState.Maximized;
+            LayoutHelper_90DI.AjustarAPantalla_90DI(this);
         }
 
         private void idiomaToolStripMenuItem_Click_1(object sender, EventArgs e)
