@@ -30,7 +30,12 @@ namespace UI_90DI
                     "No se pudo guardar el cambio: se detectó un problema de integridad en los datos.\n\n" +
                     "A continuación se abre la pantalla de integridad."));
                 DespuesDelEvento(() =>
-                    new FrmAdminIntegridad_90DI(new IntegridadBLL_90DI().VerificarTodasLasTablas_90DI()).ShowDialog());
+                {
+                    var resultado = new FrmAdminIntegridad_90DI(new IntegridadBLL_90DI().VerificarTodasLasTablas_90DI()).ShowDialog();
+                    // Si no reparó (Cancelar o X), mismo criterio que el login: no sigue trabajando.
+                    if (resultado != DialogResult.OK)
+                        SesionUI_90DI.Logout_90DI(new UsersBLL_90DI());
+                });
             }
             else
             {

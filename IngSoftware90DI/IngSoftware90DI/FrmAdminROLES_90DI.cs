@@ -378,9 +378,7 @@ namespace Capital_
                     return;
                 }
                 string nombreTrim = txtNombreRol.Text.Trim();
-                bool nombreDuplicado = _rolBLL.GetAllRoles_90DI()
-                    .Any(r => r.Nombre_90DI.Equals(nombreTrim, StringComparison.OrdinalIgnoreCase));
-                if (nombreDuplicado)
+                if (_rolBLL.NombreRolOcupado_90DI(nombreTrim))
                 {
                     MessageBox.Show(string.Format(LanguageManager_90DI.T_90DI("roles_msg_nombre_dup"), nombreTrim), LanguageManager_90DI.T_90DI("roles_msg_nombre_dup_title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
