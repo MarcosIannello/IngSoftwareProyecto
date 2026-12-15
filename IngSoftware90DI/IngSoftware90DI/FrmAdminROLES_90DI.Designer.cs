@@ -211,7 +211,7 @@
             // 
             LstFamiliasAsignadas.FormattingEnabled = true;
             LstFamiliasAsignadas.ItemHeight = 15;
-            LstFamiliasAsignadas.Location = new Point(189, 286);
+            LstFamiliasAsignadas.Location = new Point(189, 296);
             LstFamiliasAsignadas.Margin = new Padding(2, 1, 2, 1);
             LstFamiliasAsignadas.Name = "LstFamiliasAsignadas";
             LstFamiliasAsignadas.Size = new Size(336, 154);
@@ -241,10 +241,10 @@
             // 
             // txtNombreRol
             // 
-            txtNombreRol.Location = new Point(77, 1);
+            txtNombreRol.Location = new Point(100, 1);
             txtNombreRol.Margin = new Padding(2, 1, 2, 1);
             txtNombreRol.Name = "txtNombreRol";
-            txtNombreRol.Size = new Size(284, 23);
+            txtNombreRol.Size = new Size(261, 23);
             txtNombreRol.TabIndex = 1;
             // 
             // label2

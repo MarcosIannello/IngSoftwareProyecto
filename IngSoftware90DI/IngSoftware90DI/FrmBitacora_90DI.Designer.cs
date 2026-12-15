@@ -158,16 +158,16 @@
             // 
             // txtLastName
             // 
-            txtLastName.Location = new Point(880, 426);
+            txtLastName.Location = new Point(779, 426);
             txtLastName.Margin = new Padding(2, 1, 2, 1);
             txtLastName.Name = "txtLastName";
-            txtLastName.Size = new Size(155, 23);
+            txtLastName.Size = new Size(105, 23);
             txtLastName.TabIndex = 30;
             // 
             // label10
             // 
             label10.AutoSize = true;
-            label10.Location = new Point(819, 427);
+            label10.Location = new Point(696, 427);
             label10.Margin = new Padding(2, 0, 2, 0);
             label10.Name = "label10";
             label10.Size = new Size(51, 15);
@@ -202,7 +202,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(557, 427);
+            label1.Location = new Point(474, 427);
             label1.Margin = new Padding(2, 0, 2, 0);
             label1.Name = "label1";
             label1.Size = new Size(51, 15);
@@ -211,10 +211,10 @@
             // 
             // txtName
             // 
-            txtName.Location = new Point(617, 426);
+            txtName.Location = new Point(557, 426);
             txtName.Margin = new Padding(2, 1, 2, 1);
             txtName.Name = "txtName";
-            txtName.Size = new Size(155, 23);
+            txtName.Size = new Size(110, 23);
             txtName.TabIndex = 34;
             // 
             // btnClean

@@ -81,7 +81,7 @@ namespace UI_90DI
 
         private void FrmCambiarIdioma_90DI_Load(object sender, EventArgs e)
         {
-
+            LayoutHelper_90DI.AjustarAPantalla_90DI(this);
         }
     }
 }

@@ -176,6 +176,9 @@ namespace UI_90DI
 
         private void pictureBox1_Click(object sender, EventArgs e) { }
 
-        private void FrmLogin_90DI_Load(object sender, EventArgs e) { }
+        private void FrmLogin_90DI_Load(object sender, EventArgs e)
+        {
+            LayoutHelper_90DI.AjustarAPantalla_90DI(this);
+        }
     }
 }

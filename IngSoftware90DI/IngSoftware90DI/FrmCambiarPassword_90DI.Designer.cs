@@ -44,7 +44,7 @@
             textBox1.Location = new Point(207, 45);
             textBox1.Margin = new Padding(2, 1, 2, 1);
             textBox1.Name = "textBox1";
-            textBox1.Size = new Size(110, 23);
+            textBox1.Size = new Size(180, 23);
             textBox1.TabIndex = 0;
             // 
             // txtPassActual
@@ -52,7 +52,7 @@
             txtPassActual.Location = new Point(207, 83);
             txtPassActual.Margin = new Padding(2, 1, 2, 1);
             txtPassActual.Name = "txtPassActual";
-            txtPassActual.Size = new Size(110, 23);
+            txtPassActual.Size = new Size(180, 23);
             txtPassActual.TabIndex = 1;
             // 
             // button1
@@ -69,7 +69,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(95, 46);
+            label1.Location = new Point(43, 46);
             label1.Margin = new Padding(2, 0, 2, 0);
             label1.Name = "label1";
             label1.Size = new Size(94, 15);
@@ -79,7 +79,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(95, 85);
+            label2.Location = new Point(43, 85);
             label2.Margin = new Padding(2, 0, 2, 0);
             label2.Name = "label2";
             label2.Size = new Size(65, 15);
@@ -89,7 +89,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(95, 118);
+            label3.Location = new Point(43, 118);
             label3.Margin = new Padding(2, 0, 2, 0);
             label3.Name = "label3";
             label3.Size = new Size(67, 15);
@@ -101,13 +101,13 @@
             txtNewPass.Location = new Point(207, 116);
             txtNewPass.Margin = new Padding(2, 1, 2, 1);
             txtNewPass.Name = "txtNewPass";
-            txtNewPass.Size = new Size(110, 23);
+            txtNewPass.Size = new Size(180, 23);
             txtNewPass.TabIndex = 5;
             // 
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(95, 149);
+            label4.Location = new Point(43, 149);
             label4.Margin = new Padding(2, 0, 2, 0);
             label4.Name = "label4";
             label4.Size = new Size(61, 15);
@@ -119,7 +119,7 @@
             txtConfirmNewPass.Location = new Point(207, 147);
             txtConfirmNewPass.Margin = new Padding(2, 1, 2, 1);
             txtConfirmNewPass.Name = "txtConfirmNewPass";
-            txtConfirmNewPass.Size = new Size(110, 23);
+            txtConfirmNewPass.Size = new Size(180, 23);
             txtConfirmNewPass.TabIndex = 7;
             // 
             // FrmCambiarPassword_90DI

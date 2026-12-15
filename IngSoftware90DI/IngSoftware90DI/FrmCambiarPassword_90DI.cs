@@ -115,7 +115,7 @@ namespace UI_90DI
 
         private void FrmCambiarPassword_90DI_Load(object sender, EventArgs e)
         {
-
+            LayoutHelper_90DI.AjustarAPantalla_90DI(this);
         }
     }
 }
