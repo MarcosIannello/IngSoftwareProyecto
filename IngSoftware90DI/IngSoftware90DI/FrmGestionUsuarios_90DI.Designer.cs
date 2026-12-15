@@ -148,7 +148,7 @@
             // 
             // txtDni
             // 
-            txtDni.Location = new Point(494, 682);
+            txtDni.Location = new Point(560, 682);
             txtDni.Margin = new Padding(3, 2, 3, 2);
             txtDni.MaxLength = 8;
             txtDni.Name = "txtDni";
@@ -157,7 +157,7 @@
             // 
             // txtApellido
             // 
-            txtApellido.Location = new Point(494, 742);
+            txtApellido.Location = new Point(560, 742);
             txtApellido.Margin = new Padding(3, 2, 3, 2);
             txtApellido.Name = "txtApellido";
             txtApellido.Size = new Size(155, 31);
@@ -166,7 +166,7 @@
             // 
             // txtEmail
             // 
-            txtEmail.Location = new Point(494, 857);
+            txtEmail.Location = new Point(560, 857);
             txtEmail.Margin = new Padding(3, 2, 3, 2);
             txtEmail.Name = "txtEmail";
             txtEmail.Size = new Size(155, 31);
@@ -174,7 +174,7 @@
             // 
             // txtNombre
             // 
-            txtNombre.Location = new Point(494, 798);
+            txtNombre.Location = new Point(560, 798);
             txtNombre.Margin = new Padding(3, 2, 3, 2);
             txtNombre.Name = "txtNombre";
             txtNombre.Size = new Size(155, 31);
@@ -183,7 +183,7 @@
             // 
             // txtLogin
             // 
-            txtLogin.Location = new Point(494, 972);
+            txtLogin.Location = new Point(560, 972);
             txtLogin.Margin = new Padding(3, 2, 3, 2);
             txtLogin.Name = "txtLogin";
             txtLogin.Size = new Size(155, 31);
@@ -194,7 +194,7 @@
             label2.BorderStyle = BorderStyle.FixedSingle;
             label2.Location = new Point(373, 682);
             label2.Name = "label2";
-            label2.Size = new Size(115, 30);
+            label2.Size = new Size(180, 30);
             label2.TabIndex = 17;
             label2.Text = "DNI";
             // 
@@ -203,7 +203,7 @@
             label3.BorderStyle = BorderStyle.FixedSingle;
             label3.Location = new Point(373, 742);
             label3.Name = "label3";
-            label3.Size = new Size(115, 30);
+            label3.Size = new Size(180, 30);
             label3.TabIndex = 18;
             label3.Text = "Apellido";
             // 
@@ -212,7 +212,7 @@
             label4.BorderStyle = BorderStyle.FixedSingle;
             label4.Location = new Point(373, 860);
             label4.Name = "label4";
-            label4.Size = new Size(115, 30);
+            label4.Size = new Size(180, 30);
             label4.TabIndex = 20;
             label4.Text = "Email";
             // 
@@ -221,7 +221,7 @@
             label5.BorderStyle = BorderStyle.FixedSingle;
             label5.Location = new Point(373, 798);
             label5.Name = "label5";
-            label5.Size = new Size(115, 30);
+            label5.Size = new Size(180, 30);
             label5.TabIndex = 19;
             label5.Text = "Nombre";
             // 
@@ -230,7 +230,7 @@
             label6.BorderStyle = BorderStyle.FixedSingle;
             label6.Location = new Point(373, 972);
             label6.Name = "label6";
-            label6.Size = new Size(115, 30);
+            label6.Size = new Size(180, 30);
             label6.TabIndex = 22;
             label6.Text = "Login";
             // 
@@ -239,7 +239,7 @@
             label7.BorderStyle = BorderStyle.FixedSingle;
             label7.Location = new Point(373, 915);
             label7.Name = "label7";
-            label7.Size = new Size(115, 30);
+            label7.Size = new Size(180, 30);
             label7.TabIndex = 21;
             label7.Text = "ROL";
             // 
@@ -248,7 +248,7 @@
             label8.BorderStyle = BorderStyle.FixedSingle;
             label8.Location = new Point(373, 1098);
             label8.Name = "label8";
-            label8.Size = new Size(115, 30);
+            label8.Size = new Size(180, 30);
             label8.TabIndex = 24;
             label8.Text = "Activo";
             // 
@@ -257,14 +257,14 @@
             label9.BorderStyle = BorderStyle.FixedSingle;
             label9.Location = new Point(373, 1033);
             label9.Name = "label9";
-            label9.Size = new Size(115, 30);
+            label9.Size = new Size(180, 30);
             label9.TabIndex = 23;
             label9.Text = "Blockeado";
             // 
             // chkBlock
             // 
             chkBlock.AutoSize = true;
-            chkBlock.Location = new Point(530, 1033);
+            chkBlock.Location = new Point(596, 1033);
             chkBlock.Margin = new Padding(3, 2, 3, 2);
             chkBlock.Name = "chkBlock";
             chkBlock.Size = new Size(80, 29);
@@ -277,7 +277,7 @@
             chkActiveUSer.AutoSize = true;
             chkActiveUSer.Checked = true;
             chkActiveUSer.CheckState = CheckState.Checked;
-            chkActiveUSer.Location = new Point(530, 1098);
+            chkActiveUSer.Location = new Point(596, 1098);
             chkActiveUSer.Margin = new Padding(3, 2, 3, 2);
             chkActiveUSer.Name = "chkActiveUSer";
             chkActiveUSer.Size = new Size(88, 29);
@@ -366,7 +366,7 @@
             // cmbRolActual
             // 
             cmbRolActual.FormattingEnabled = true;
-            cmbRolActual.Location = new Point(494, 912);
+            cmbRolActual.Location = new Point(560, 912);
             cmbRolActual.Margin = new Padding(4, 5, 4, 5);
             cmbRolActual.Name = "cmbRolActual";
             cmbRolActual.Size = new Size(155, 33);
