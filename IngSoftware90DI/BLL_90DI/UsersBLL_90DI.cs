@@ -11,7 +11,6 @@ namespace BLL_90DI
     {
         private readonly UserDAL_90DI _dal = new UserDAL_90DI();
         private readonly BitacoraBLL_90DI _bitacora = new BitacoraBLL_90DI();
-        private readonly IntegridadBLL_90DI _integridad = new IntegridadBLL_90DI();
 
         private const int MAX_INTENTOS = 3;
 
@@ -69,8 +68,8 @@ namespace BLL_90DI
 
                     if (_intentos >= MAX_INTENTOS)
                     {
-                        _dal.BlockUser_90DI(user.IdUsuario_90DI);
-                        _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI);
+                        _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.BlockUser_90DI(user.IdUsuario_90DI),
+                                                          Modulos_90DI.Login, user.NombreUsuario_90DI);
                         _intentos = 0;
                         return new User_90DI { Bloqueo_90DI = true };
                     }
@@ -105,24 +104,17 @@ namespace BLL_90DI
         public bool updatePassword_90DI(int idUsuario, string password)
         {
             var hashPassword = getHashPassword_90DI(password);
-            var result = _dal.UpdatePassword_90DI(idUsuario, hashPassword);
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdatePassword_90DI(idUsuario, hashPassword));
             if (result)
-            {
                 CreateLogEvent_90DI("Contraseña actualizada para el usuario ID: " + idUsuario, 2);
-                _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, idUsuario);
-            }
             return result;
         }
 
         public bool UpdateIdioma_90DI(int idUsuario, string idioma, bool registrarBitacora = true)
         {
-            var result = _dal.UpdateIdioma_90DI(idUsuario, idioma);
-            if (result)
-            {
-                _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, idUsuario);
-                if (registrarBitacora)
-                    CreateLogEvent_90DI($"Cambio de idioma a '{idioma}' para usuario ID: {idUsuario}", 3);
-            }
+            var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateIdioma_90DI(idUsuario, idioma));
+            if (result && registrarBitacora)
+                CreateLogEvent_90DI($"Cambio de idioma a '{idioma}' para usuario ID: {idUsuario}", 3);
             return result;
         }
 
@@ -156,14 +148,9 @@ namespace BLL_90DI
 
                 user.Password_90DI = getHashPassword_90DI(user.Password_90DI);
 
-                var response = _dal.CreateUser_90DI(user);
+                var response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.CreateUser_90DI(user));
                 if (response)
-                {
-                    // Todavía no tenemos el id nuevo; el nombre de usuario es único
-                    if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColNombreUsuario, user.NombreUsuario_90DI))
-                        throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
                     CreateLogEvent_90DI("Usuario creado exitosamente: " + user.NombreUsuario_90DI, 2, verificarResultado: true);
-                }
                 return response;
             }
             catch (InvalidOperationException)
@@ -183,14 +170,12 @@ namespace BLL_90DI
             if (actual == null || actual.IdUsuario_90DI != user.IdUsuario_90DI || !actual.Bloqueo_90DI)
                 return false;
 
+            // El desbloqueo y la clave inicial (DNI + Apellido) se guardan en una sola operación.
             var hashInicial = getHashPassword_90DI(actual.DNI_90DI + actual.Apellidos_90DI);
-            var response = _dal.UnblockUser_90DI(actual.IdUsuario_90DI, hashInicial);
+            var response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UnblockUser_90DI(actual.IdUsuario_90DI, hashInicial));
             if (response)
             {
-                // El desbloqueo y la clave inicial se guardan en una sola operación.
                 _intentos = 0;
-                if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI))
-                    throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
                 CreateLogEvent_90DI("Usuario desbloqueado y contraseña reseteada: " + user.NombreUsuario_90DI, 3, verificarResultado: true);
             }
             return response;
@@ -206,13 +191,9 @@ namespace BLL_90DI
                 if (dniDuplicado)
                     throw new InvalidOperationException("USER_DNI_DUPLICATE");
 
-                var response = _dal.UpdateUser_90DI(user);
+                var response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateUser_90DI(user));
                 if (response)
-                {
-                    if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI))
-                        throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
                     CreateLogEvent_90DI("Usuario actualizado exitosamente: " + user.NombreUsuario_90DI, 2, verificarResultado: true);
-                }
                 return response;
             }
             catch (InvalidOperationException)
@@ -230,20 +211,18 @@ namespace BLL_90DI
             bool response;
             if (user.Activo_90DI)
             {
-                response = _dal.DesactivateUser_90DI(user.IdUsuario_90DI);
-
+                response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.DesactivateUser_90DI(user.IdUsuario_90DI));
             }
             else
             {
-                response = _dal.ActivateUser_90DI(user.IdUsuario_90DI);
-
+                response = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.ActivateUser_90DI(user.IdUsuario_90DI));
             }
-            if (response)
-                if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI))
-                    throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
             if (response) CreateLogEvent_90DI("Estado de usuario actualizado: " + user.NombreUsuario_90DI, 1, verificarResultado: true);
             return response;
         }
+
+        private bool EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(Func<bool> abm) =>
+            _bitacora.EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(abm, Modulos_90DI.Usuarios);
 
         private void CreateLogEvent_90DI(string evento, byte criticidad = 3, bool verificarResultado = false)
         {

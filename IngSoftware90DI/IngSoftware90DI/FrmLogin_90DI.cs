@@ -95,7 +95,7 @@ namespace UI_90DI
 
                 // Verificamos la integridad. Cualquier tabla que no dé INTEGRO bloquea el acceso,
                 // también si la verificación dio ERROR: si no se pudo verificar, no se da por buena.
-                var resultados = _integridad.Verificar_90DI();
+                var resultados = _integridad.VerificarTodasLasTablas_90DI();
                 var corruptos  = resultados.Where(r => !r.EsIntegro).ToList();
 
                 if (corruptos.Any())

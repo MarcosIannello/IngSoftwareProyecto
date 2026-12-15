@@ -1,4 +1,5 @@
 using NLog;
+using Services_90DI.constantes;
 using Services_90DI.entities;
 
 namespace DAL
@@ -6,6 +7,7 @@ namespace DAL
     public class BitacoraDAL_90DI
     {
         private readonly ConexionSql_90DI _conexion = new ConexionSql_90DI();
+        private readonly IntegridadDAL_90DI _dv = new IntegridadDAL_90DI();
         private readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
         public BitacoraDAL_90DI() { }
@@ -14,33 +16,28 @@ namespace DAL
         {
             try
             {
-                using (var con = _conexion.GetConnection())
+                return _dv.EjecutarABMConDV_90DI(dv =>
                 {
-                    con.Open();
+                    using var cmd = dv.CrearComando_90DI(
+                        """
+                        INSERT INTO EVENTOS_90DI (Login, Fecha, Hora, Modulo, Evento, Criticidad)
+                        VALUES (@Login, @Fecha, @Hora, @Modulo, @Evento, @Criticidad);
+                        SELECT CAST(SCOPE_IDENTITY() AS INT);
+                        """);
+                    cmd.Parameters.AddWithValue("@Login", logEvent_90DI.Login_90DI);
+                    cmd.Parameters.AddWithValue("@Fecha", logEvent_90DI.Fecha_90DI.Date);
+                    cmd.Parameters.AddWithValue("@Hora", logEvent_90DI.Hora_90DI);
+                    cmd.Parameters.AddWithValue("@Modulo", logEvent_90DI.Modulo_90DI);
+                    cmd.Parameters.AddWithValue("@Evento", logEvent_90DI.Evento_90DI);
+                    cmd.Parameters.AddWithValue("@Criticidad", logEvent_90DI.Criticidad_90DI);
 
-                    using (var cmd = con.CreateCommand())
-                    {
-                        cmd.CommandText =
-                            """
-                            INSERT INTO EVENTOS_90DI (Login, Fecha, Hora, Modulo, Evento, Criticidad)
-                            VALUES (@Login, @Fecha, @Hora, @Modulo, @Evento, @Criticidad);
-                            SELECT CAST(SCOPE_IDENTITY() AS INT);
-                            """;
-                        cmd.Parameters.AddWithValue("@Login", logEvent_90DI.Login_90DI);
-                        cmd.Parameters.AddWithValue("@Fecha", logEvent_90DI.Fecha_90DI.Date);
-                        cmd.Parameters.AddWithValue("@Hora", logEvent_90DI.Hora_90DI);
-                        cmd.Parameters.AddWithValue("@Modulo", logEvent_90DI.Modulo_90DI);
-                        cmd.Parameters.AddWithValue("@Evento", logEvent_90DI.Evento_90DI);
-                        cmd.Parameters.AddWithValue("@Criticidad", logEvent_90DI.Criticidad_90DI);
+                    var scalar = cmd.ExecuteScalar();
+                    if (scalar == null || scalar == DBNull.Value) return false;
+                    logEvent_90DI.IdEvento_90DI = Convert.ToInt32(scalar);
 
-                        // La BLL usa el ID nuevo para recalcular la integridad de este evento.
-                        var scalar = cmd.ExecuteScalar();
-                        if (scalar == null || scalar == DBNull.Value) return false;
-                        logEvent_90DI.IdEvento_90DI = Convert.ToInt32(scalar);
-
-                        return true;
-                    }
-                }
+                    dv.RegistrarFilasInsertadas_90DI(TablasDV_90DI.Eventos, TablasDV_90DI.ColIdEvento, logEvent_90DI.IdEvento_90DI);
+                    return true;
+                });
             }
             catch (Exception ex)
             {

@@ -291,6 +291,13 @@ namespace UI_90DI
 
         private void MostrarError(Exception ex)
         {
+            // Fila adulterada fuera del sistema: misma regla que el login (el detalle quedó en la bitácora).
+            if (ex is FilaAdulteradaException_90DI rechazo)
+            {
+                IntegridadRotaUI_90DI.Manejar_90DI(rechazo);
+                return;
+            }
+
             NLog.LogManager.GetCurrentClassLogger().Error(ex);
             string key = ex.Message switch
             {
