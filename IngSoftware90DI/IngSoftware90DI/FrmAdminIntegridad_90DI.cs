@@ -224,10 +224,10 @@ namespace Capital_
             }
         }
 
-        // Salir: cierra la sesión y vuelve al login
+        // Cancelar: igual que cerrar con la X. Quien abrió esta pantalla (login o ABM rechazado)
+        // ve que no volvió OK y cierra la sesión.
         private void button2_Click(object sender, EventArgs e)
         {
-            SessionManager_90DI.Instancia_90DI.CerrarSesion_90DI();
             this.DialogResult = DialogResult.Cancel;
             this.Close();
         }

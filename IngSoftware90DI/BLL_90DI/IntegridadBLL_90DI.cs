@@ -64,9 +64,5 @@ namespace BLL_90DI
                 throw;
             }
         }
-
-        // true solo si todas las tablas dieron INTEGRO (un ERROR también cuenta como problema).
-        public bool EsSistemaIntegro_90DI() =>
-            VerificarTodasLasTablas_90DI().All(r => r.EsIntegro);
     }
 }

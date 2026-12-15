@@ -55,6 +55,9 @@ namespace UI_90DI
 
         private void Btn_Login_Click(object sender, EventArgs e)
         {
+            // true mientras la sesión la abrió este click y todavía no se llegó al menú:
+            // si algo sale mal en el medio, hay que cerrarla para poder volver a loguearse.
+            bool sesionAbiertaSinMenu = false;
             try
             {
                 if (txt_LoginName.Text == "" || txt_loginPass.Text == "")
@@ -88,6 +91,7 @@ namespace UI_90DI
                     MessageBox.Show("Credenciales inválidas, intente nuevamente.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
+                sesionAbiertaSinMenu = true;
 
                 // Cargamos en la sesión las patentes efectivas del usuario
                 int idRol = int.TryParse(user!.Rol_90DI, out var r) ? r : 0;
@@ -110,8 +114,12 @@ namespace UI_90DI
                         var frmIntegridad = new FrmAdminIntegridad_90DI(resultados);
                         var resultado = frmIntegridad.ShowDialog();
 
-                        if (resultado == DialogResult.Cancel)
+                        // Cancelar o cerrar con la X: no entra y la sesión se cierra.
+                        if (resultado != DialogResult.OK)
+                        {
+                            SessionManager_90DI.Instancia_90DI.CerrarSesion_90DI();
                             return;
+                        }
                     }
                     else
                     {
@@ -142,10 +150,13 @@ namespace UI_90DI
 
                 var menu = new FrmMenu_90DI();
                 menu.Show();
+                sesionAbiertaSinMenu = false;
                 this.Hide();
             }
             catch (Exception ex)
             {
+                if (sesionAbiertaSinMenu)
+                    SessionManager_90DI.Instancia_90DI.CerrarSesion_90DI();
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

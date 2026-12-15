@@ -87,8 +87,15 @@ namespace BLL
                 AgregarPatentesFamilia_90DI(sub.IdFamilia_90DI, patentes, visitadas);
         }
 
+        // true si otro rol (distinto de idExcluir) ya usa ese nombre, sin importar mayúsculas ni espacios.
+        public bool NombreRolOcupado_90DI(string nombre, int idExcluir = 0) =>
+            _dal.GetAllRoles_90DI().Any(r => r.IdRol_90DI != idExcluir &&
+                                             r.Nombre_90DI.Trim().Equals(nombre.Trim(), StringComparison.OrdinalIgnoreCase));
+
         public bool CreateRol_90DI(Rol_90DI rol)
         {
+            if (NombreRolOcupado_90DI(rol.Nombre_90DI)) return false;
+
             var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.InsertRol_90DI(rol), Modulos_90DI.Roles);
             if (result)
             {
@@ -107,6 +114,8 @@ namespace BLL
 
         public bool UpdateRol_90DI(Rol_90DI rol)
         {
+            if (NombreRolOcupado_90DI(rol.Nombre_90DI, rol.IdRol_90DI)) return false;
+
             var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateRol_90DI(rol), Modulos_90DI.Roles);
             if (result)
             {

@@ -140,24 +140,6 @@ namespace DAL
             return result;
         }
 
-        public bool HasPatente_90DI(int idRol, string nombrePatente)
-        {
-            try
-            {
-                using var con = _conexion.GetConnection();
-                con.Open();
-                using var cmd = con.CreateCommand();
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.CommandText = "sp_HasPatente_90DI";
-                cmd.Parameters.AddWithValue("@IdRol",         idRol);
-                cmd.Parameters.AddWithValue("@NombrePatente", nombrePatente);
-
-                var result = cmd.ExecuteScalar();
-                return result is bool b && b;
-            }
-            catch (Exception ex) { LogError(nameof(HasPatente_90DI), ex); return false; }
-        }
-
         // Altas, bajas y modificaciones. Todas pasan por EjecutarABMConDV_90DI: antes de tocar
         // una fila se verifica su DV (dv.VerificarFilasAModificar_90DI) y, al final, se recalcula en la misma transacción.
 
@@ -208,26 +190,6 @@ namespace DAL
                     cmd.ExecuteNonQuery();
                 }
 
-                return true;
-            });
-
-        public bool InsertPatente_90DI(Patente_90DI patente) =>
-            EjecutarABMRolesConDV_90DI(nameof(InsertPatente_90DI), dv =>
-            {
-                using var cmd = dv.CrearComando_90DI(
-                    """
-                    INSERT INTO Patente_90DI (Nombre_90DI, Descripcion_90DI, FechaAlta_90DI)
-                    VALUES (@nombre, @descripcion, GETDATE());
-                    SELECT CAST(SCOPE_IDENTITY() AS INT);
-                    """);
-                cmd.Parameters.AddWithValue("@nombre",      patente.Nombre_90DI);
-                cmd.Parameters.AddWithValue("@descripcion", patente.Descripcion_90DI);
-
-                var scalar = cmd.ExecuteScalar();
-                if (scalar == null || scalar == DBNull.Value) return false;
-                patente.IdPatente_90DI = Convert.ToInt32(scalar);
-
-                dv.RegistrarFilasInsertadas_90DI(TablasDV_90DI.Patente, TablasDV_90DI.ColIdPatente, patente.IdPatente_90DI);
                 return true;
             });
 
@@ -465,71 +427,6 @@ namespace DAL
                 }
 
                 return true;
-            });
-
-        public bool AsignarPatenteARol_90DI(int idRol, int idPatente) =>
-            EjecutarABMRolesConDV_90DI(nameof(AsignarPatenteARol_90DI), dv =>
-            {
-                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.CrearComando_90DI(
-                    """
-                    IF NOT EXISTS (SELECT 1 FROM Rol_Patente_90DI WHERE IdRol_90DI = @idRol AND IdPatente_90DI = @idPatente)
-                        INSERT INTO Rol_Patente_90DI (IdRol_90DI, IdPatente_90DI) VALUES (@idRol, @idPatente)
-                    """);
-                cmd.Parameters.AddWithValue("@idRol",     idRol);
-                cmd.Parameters.AddWithValue("@idPatente", idPatente);
-                cmd.ExecuteNonQuery();
-                return true;
-            });
-
-        public bool AsignarFamiliaARol_90DI(int idRol, int idFamilia) =>
-            EjecutarABMRolesConDV_90DI(nameof(AsignarFamiliaARol_90DI), dv =>
-            {
-                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.CrearComando_90DI(
-                    """
-                    IF NOT EXISTS (SELECT 1 FROM Rol_Familia_90DI WHERE IdRol_90DI = @idRol AND IdFamilia_90DI = @idFamilia)
-                        INSERT INTO Rol_Familia_90DI (IdRol_90DI, IdFamilia_90DI) VALUES (@idRol, @idFamilia)
-                    """);
-                cmd.Parameters.AddWithValue("@idRol",     idRol);
-                cmd.Parameters.AddWithValue("@idFamilia", idFamilia);
-                cmd.ExecuteNonQuery();
-                return true;
-            });
-
-        public bool AsignarPatenteAFamilia_90DI(int idFamilia, int idPatente) =>
-            EjecutarABMRolesConDV_90DI(nameof(AsignarPatenteAFamilia_90DI), dv =>
-            {
-                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.FamiliaPatente, TablasDV_90DI.ColIdFamilia, idFamilia);
-                using var cmd = dv.CrearComando_90DI(
-                    """
-                    IF NOT EXISTS (SELECT 1 FROM Familia_Patente_90DI WHERE IdFamilia_90DI = @idFamilia AND IdPatente_90DI = @idPatente)
-                        INSERT INTO Familia_Patente_90DI (IdFamilia_90DI, IdPatente_90DI) VALUES (@idFamilia, @idPatente)
-                    """);
-                cmd.Parameters.AddWithValue("@idFamilia", idFamilia);
-                cmd.Parameters.AddWithValue("@idPatente", idPatente);
-                cmd.ExecuteNonQuery();
-                return true;
-            });
-
-        public bool RemoverPatenteDeRol_90DI(int idRol, int idPatente) =>
-            EjecutarABMRolesConDV_90DI(nameof(RemoverPatenteDeRol_90DI), dv =>
-            {
-                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolPatente, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.CrearComando_90DI("DELETE FROM Rol_Patente_90DI WHERE IdRol_90DI = @idRol AND IdPatente_90DI = @idPatente");
-                cmd.Parameters.AddWithValue("@idRol",     idRol);
-                cmd.Parameters.AddWithValue("@idPatente", idPatente);
-                return cmd.ExecuteNonQuery() > 0;
-            });
-
-        public bool RemoverFamiliaDeRol_90DI(int idRol, int idFamilia) =>
-            EjecutarABMRolesConDV_90DI(nameof(RemoverFamiliaDeRol_90DI), dv =>
-            {
-                dv.VerificarFilasAModificar_90DI(TablasDV_90DI.RolFamilia, TablasDV_90DI.ColIdRol, idRol);
-                using var cmd = dv.CrearComando_90DI("DELETE FROM Rol_Familia_90DI WHERE IdRol_90DI = @idRol AND IdFamilia_90DI = @idFamilia");
-                cmd.Parameters.AddWithValue("@idRol",     idRol);
-                cmd.Parameters.AddWithValue("@idFamilia", idFamilia);
-                return cmd.ExecuteNonQuery() > 0;
             });
 
         // Corre el ABM dentro de la transacción del DV. Una fila adulterada sale como excepción
