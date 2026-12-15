@@ -53,7 +53,7 @@ namespace UI_90DI
             }
         }
 
-        // Opción 1: hacer un backup nuevo.
+        // hacer un backup nuevo.
         private void BtnGenerar_Click(object sender, EventArgs e)
         {
             var confirmar = MessageBox.Show(
@@ -79,8 +79,8 @@ namespace UI_90DI
             });
         }
 
-        // Opción 2: restaurar el último backup. En la confirmación mostramos la fecha
-        // así queda claro a qué momento vuelve la base.
+        // restaurar el último backup. (de x fecha) para saber donde volvemos en la historia de la db
+        
         private void BtnAplicar_Click(object sender, EventArgs e)
         {
             DateTime? fecha = _backup.ObtenerFechaUltimoBackup_90DI();
