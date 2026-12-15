@@ -72,7 +72,7 @@
   "users_rdb_todos": "All",
   "users_lbl_cant": "Total Users: ",
   "users_msg_val_login_empty": "Username cannot be empty.",
-  "users_msg_val_dni_numbers": "ID must contain numbers only.",
+  "users_msg_val_dni_numbers": "ID must contain 1 to 10 digits (0 to 9). Pasted text with other characters is not allowed.",
   "users_msg_val_dni_dup": "This ID already belongs to another registered user.",
   "users_msg_val_email": "Email format is not valid.",
   "users_msg_val_title": "Validation",
@@ -228,5 +228,18 @@
   "login_form_titulo": "Sign in",
   "pass_form_titulo": "Change password",
   "roles_form_titulo": "Role management",
-  "users_form_titulo": "User management"
+  "users_form_titulo": "User management",
+  "users_msg_technical_error": "The operation could not be completed. Try again; if it persists, contact the administrator.",
+  "users_msg_role": "Select a valid role.",
+  "users_msg_required": "Enter ID, last name, first name and email.",
+  "users_btn_buscar": "Search",
+  "users_msg_not_blocked": "The selected user is already unblocked.",
+  "users_msg_database_error": "The database could not be accessed. Check the connection and try again.",
+  "users_msg_duplicate": "A user with these details already exists. Check the ID and username.",
+  "users_msg_partial_log": "User data was saved, but the operation could not be recorded in the event log.",
+  "users_msg_saved_refresh_failed": "The operation was saved, but the list could not be refreshed. Reopen this screen.",
+  "users_rdb_bloqueados": "Blocked",
+  "users_msg_login_duplicate": "The generated username is already in use.",
+  "users_msg_login_length": "The generated username must contain 1 to 100 characters.",
+  "users_msg_partial_integrity": "User data was saved, but integrity could not be updated. Do not repeat creation; contact the administrator."
 }

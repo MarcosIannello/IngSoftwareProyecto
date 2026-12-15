@@ -56,6 +56,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
+                throw;
             }
             return result;
         }
@@ -169,14 +170,13 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
+                throw;
             }
             return result;
         }
 
         public bool CreateUser_90DI(User_90DI usuario)
         {
-            if (string.IsNullOrWhiteSpace(usuario.NombreUsuario_90DI))
-                throw new ArgumentException("El nombre de usuario no puede estar vacío.");
 
             try
             {
@@ -205,7 +205,7 @@ namespace DAL
                         cmd.Parameters.AddWithValue("@dni",           usuario.DNI_90DI);
                         cmd.Parameters.AddWithValue("@apellidos",     usuario.Apellidos_90DI);
                         cmd.Parameters.AddWithValue("@nombre",        usuario.Nombre_90DI);
-                        cmd.Parameters.AddWithValue("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolCreate) ? idRolCreate : 0);
+                        cmd.Parameters.AddWithValue("@rol",           int.Parse(usuario.Rol_90DI));
                         cmd.Parameters.AddWithValue("@email",         usuario.Email_90DI);
                         cmd.Parameters.AddWithValue("@bloqueado",     usuario.Bloqueo_90DI);
 
@@ -214,17 +214,10 @@ namespace DAL
                     }
                 }
             }
-            catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
-            {
-                // Saltó el índice único (usuario repetido). Lo relanzamos como InvalidOperationException
-                // para que la UI muestre un mensaje claro; si devolvíamos false no había forma de
-                // distinguirlo de cualquier otro error.
-                throw new InvalidOperationException($"El nombre de usuario '{usuario.NombreUsuario_90DI}' ya existe.", ex);
-            }
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -252,7 +245,7 @@ namespace DAL
                         cmd.Parameters.AddWithValue("@dni",           usuario.DNI_90DI);
                         cmd.Parameters.AddWithValue("@apellidos",     usuario.Apellidos_90DI);
                         cmd.Parameters.AddWithValue("@nombre",        usuario.Nombre_90DI);
-                        cmd.Parameters.AddWithValue("@rol",           int.TryParse(usuario.Rol_90DI, out var idRolUpdate) ? idRolUpdate : 0);
+                        cmd.Parameters.AddWithValue("@rol",           int.Parse(usuario.Rol_90DI));
                         cmd.Parameters.AddWithValue("@email",         usuario.Email_90DI);
                         cmd.Parameters.AddWithValue("@idUsuario",     usuario.IdUsuario_90DI);
 
@@ -264,7 +257,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -294,7 +287,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -324,7 +317,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -353,7 +346,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -383,7 +376,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -412,7 +405,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
 
@@ -441,7 +434,7 @@ namespace DAL
             catch (Exception ex)
             {
                 _logger.Error(ex);
-                return false;
+                throw;
             }
         }
     }

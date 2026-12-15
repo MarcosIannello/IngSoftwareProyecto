@@ -148,20 +148,21 @@ namespace BLL_90DI
                 var todosLosUsuarios = _dal.GetAllUsers_90DI();
                 bool dniDuplicado = todosLosUsuarios.Any(u => u.DNI_90DI.Trim() == user.DNI_90DI.Trim());
                 if (dniDuplicado)
-                    throw new InvalidOperationException($"El DNI '{user.DNI_90DI}' ya pertenece a otro usuario registrado.");
+                    throw new InvalidOperationException("USER_DNI_DUPLICATE");
 
                 bool loginDuplicado = todosLosUsuarios.Any(u => u.NombreUsuario_90DI.Trim().Equals(user.NombreUsuario_90DI.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (loginDuplicado)
-                    throw new InvalidOperationException($"El nombre de usuario '{user.NombreUsuario_90DI}' ya está en uso.");
+                    throw new InvalidOperationException("USER_LOGIN_DUPLICATE");
 
                 user.Password_90DI = getHashPassword_90DI(user.Password_90DI);
 
                 var response = _dal.CreateUser_90DI(user);
                 if (response)
                 {
-                    CreateLogEvent_90DI("Usuario creado exitosamente: " + user.NombreUsuario_90DI, 2);
                     // Todavía no tenemos el id nuevo; el nombre de usuario es único
-                    _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColNombreUsuario, user.NombreUsuario_90DI);
+                    if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColNombreUsuario, user.NombreUsuario_90DI))
+                        throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
+                    CreateLogEvent_90DI("Usuario creado exitosamente: " + user.NombreUsuario_90DI, 2, verificarResultado: true);
                 }
                 return response;
             }
@@ -169,9 +170,9 @@ namespace BLL_90DI
             {
                 throw; // lo tiramos para arriba así la UI muestra el mensaje
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw new Exception("Error inesperado al crear el usuario: " + ex.Message, ex);
+                throw;
             }
         }
 
@@ -188,8 +189,9 @@ namespace BLL_90DI
             {
                 // El desbloqueo y la clave inicial se guardan en una sola operación.
                 _intentos = 0;
-                CreateLogEvent_90DI("Usuario desbloqueado y contraseña reseteada: " + user.NombreUsuario_90DI, 3);
-                _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI);
+                if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI))
+                    throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
+                CreateLogEvent_90DI("Usuario desbloqueado y contraseña reseteada: " + user.NombreUsuario_90DI, 3, verificarResultado: true);
             }
             return response;
         }
@@ -202,13 +204,14 @@ namespace BLL_90DI
                 bool dniDuplicado = todosLosUsuarios.Any(u => u.DNI_90DI.Trim() == user.DNI_90DI.Trim()
                                                            && u.IdUsuario_90DI != user.IdUsuario_90DI);
                 if (dniDuplicado)
-                    throw new InvalidOperationException($"El DNI '{user.DNI_90DI}' ya pertenece a otro usuario registrado.");
+                    throw new InvalidOperationException("USER_DNI_DUPLICATE");
 
                 var response = _dal.UpdateUser_90DI(user);
                 if (response)
                 {
-                    CreateLogEvent_90DI("Usuario actualizado exitosamente: " + user.NombreUsuario_90DI, 2);
-                    _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI);
+                    if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI))
+                        throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
+                    CreateLogEvent_90DI("Usuario actualizado exitosamente: " + user.NombreUsuario_90DI, 2, verificarResultado: true);
                 }
                 return response;
             }
@@ -216,9 +219,9 @@ namespace BLL_90DI
             {
                 throw; // lo tiramos para arriba así la UI muestra el mensaje
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw new Exception("Error inesperado al actualizar el usuario: " + ex.Message, ex);
+                throw;
             }
         }
 
@@ -228,21 +231,23 @@ namespace BLL_90DI
             if (user.Activo_90DI)
             {
                 response = _dal.DesactivateUser_90DI(user.IdUsuario_90DI);
-                if (response) CreateLogEvent_90DI("Usuario desactivado: " + user.NombreUsuario_90DI, 1);
+
             }
             else
             {
                 response = _dal.ActivateUser_90DI(user.IdUsuario_90DI);
-                if (response) CreateLogEvent_90DI("Usuario activado: " + user.NombreUsuario_90DI, 1);
+
             }
             if (response)
-                _integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI);
+                if (!_integridad.RecalcularFilas_90DI(TablasDV_90DI.User, TablasDV_90DI.ColIdUsuario, user.IdUsuario_90DI))
+                    throw new InvalidOperationException("USER_SAVED_INTEGRITY_FAILED");
+            if (response) CreateLogEvent_90DI("Estado de usuario actualizado: " + user.NombreUsuario_90DI, 1, verificarResultado: true);
             return response;
         }
 
-        private void CreateLogEvent_90DI(string evento, byte criticidad = 3)
+        private void CreateLogEvent_90DI(string evento, byte criticidad = 3, bool verificarResultado = false)
         {
-            _bitacora.CreateLogEvent_90DI(new Event_90DI
+            var registrado = _bitacora.CreateLogEvent_90DI(new Event_90DI
             {
                 Login_90DI = SessionManager_90DI.Instancia_90DI.userActual_90DI.NombreUsuario_90DI,
                 Fecha_90DI = DateTime.Now,
@@ -251,6 +256,8 @@ namespace BLL_90DI
                 Evento_90DI = evento,
                 Criticidad_90DI = criticidad
             });
+            if (verificarResultado && !registrado)
+                throw new InvalidOperationException("USER_SAVED_LOG_FAILED");
         }
 
     }
