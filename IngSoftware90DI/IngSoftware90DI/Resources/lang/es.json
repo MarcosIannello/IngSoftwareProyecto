@@ -72,7 +72,7 @@
   "users_rdb_todos": "Todos",
   "users_lbl_cant": "Cantidad de usuarios: ",
   "users_msg_val_login_empty": "El nombre de usuario no puede estar vacío.",
-  "users_msg_val_dni_numbers": "El DNI solo puede contener números.",
+  "users_msg_val_dni_numbers": "El DNI debe contener entre 1 y 10 dígitos (0 a 9). No se admite texto pegado con otros caracteres.",
   "users_msg_val_dni_dup": "El DNI ingresado ya pertenece a otro usuario registrado.",
   "users_msg_val_email": "El email no tiene un formato válido.",
   "users_msg_val_title": "Validación",
@@ -228,5 +228,18 @@
   "login_form_titulo": "Iniciar sesión",
   "pass_form_titulo": "Cambiar contraseña",
   "roles_form_titulo": "Gestión de roles",
-  "users_form_titulo": "Gestión de usuarios"
+  "users_form_titulo": "Gestión de usuarios",
+  "users_msg_technical_error": "No se pudo completar la operación. Intente nuevamente; si continúa, contacte al administrador.",
+  "users_msg_role": "Seleccione un rol válido.",
+  "users_msg_required": "Complete DNI, apellido, nombre y correo electrónico.",
+  "users_btn_buscar": "Buscar",
+  "users_msg_not_blocked": "El usuario seleccionado ya está desbloqueado.",
+  "users_msg_database_error": "No se pudo acceder a la base de datos. Revise la conexión e intente nuevamente.",
+  "users_msg_duplicate": "Ya existe un usuario con esos datos. Revise el DNI y el nombre de usuario.",
+  "users_msg_partial_log": "Los datos del usuario se guardaron, pero no se pudo registrar la operación en la bitácora.",
+  "users_msg_saved_refresh_failed": "La operación se guardó, pero no se pudo actualizar la lista. Vuelva a abrir la pantalla.",
+  "users_rdb_bloqueados": "Bloqueados",
+  "users_msg_login_duplicate": "El nombre de usuario generado ya está en uso.",
+  "users_msg_login_length": "El nombre de usuario generado debe tener entre 1 y 100 caracteres.",
+  "users_msg_partial_integrity": "Los datos del usuario se guardaron, pero falló la actualización de integridad. No repita el alta; contacte al administrador."
 }
