@@ -430,6 +430,16 @@ namespace Capital_
         {
             if (cmbRolActual.SelectedItem is not Rol_90DI rol) return;
 
+            if (_rolBLL.RolEstaAsignado_90DI(rol.IdRol_90DI))
+            {
+                MessageBox.Show(
+                    string.Format(LanguageManager_90DI.T_90DI("roles_msg_en_uso"), rol.Nombre_90DI),
+                    LanguageManager_90DI.T_90DI("roles_msg_en_uso_title"),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
             var confirm = MessageBox.Show(
                 string.Format(LanguageManager_90DI.T_90DI("roles_msg_confirm_eliminar"), rol.Nombre_90DI),
                 LanguageManager_90DI.T_90DI("roles_msg_confirm_eliminar_title"),

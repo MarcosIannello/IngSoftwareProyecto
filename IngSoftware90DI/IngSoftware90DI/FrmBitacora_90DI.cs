@@ -84,10 +84,9 @@ namespace UI_90DI
 
             // Eventos
             cmdEvent.Items.Clear();
-            cmdEvent.Items.AddRange(new[] { "", "Login", "Logout", "Crear Usuario", "Cambiar Clave",
-                                            "Bloquear Usuario", "Activar Usuario", "Desactivar Usuario",
-                                            "Registrar Cliente", "Generar Carrito", "Eliminar Producto",
-                                            "Imprimir Factura" });
+            cmdEvent.Items.Add("");
+            cmdEvent.Items.AddRange(Eventos_90DI.Todos);
+            cmdEvent.DropDownWidth = 260;
             cmdEvent.SelectedIndex = 0;
 
             // Por defecto, los últimos 3 días
@@ -138,7 +137,7 @@ namespace UI_90DI
                 filtered = filtered.Where(ev => ev.Modulo_90DI.Equals(cmbModule.SelectedItem?.ToString(), StringComparison.OrdinalIgnoreCase));
 
             if (cmdEvent.SelectedIndex > 0)
-                filtered = filtered.Where(ev => ev.Evento_90DI.Equals(cmdEvent.SelectedItem?.ToString(), StringComparison.OrdinalIgnoreCase));
+                filtered = filtered.Where(ev => ev.Evento_90DI.StartsWith(cmdEvent.SelectedItem!.ToString()!, StringComparison.OrdinalIgnoreCase));
 
             if (cmbLevel.SelectedIndex > 0 && byte.TryParse(cmbLevel.SelectedItem?.ToString(), out byte crit))
                 filtered = filtered.Where(ev => ev.Criticidad_90DI == crit);

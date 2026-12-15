@@ -186,8 +186,6 @@ namespace Capital_
             LoadModoConsulta();
         }
 
-        private void button5_Click(object sender, EventArgs e) => this.Hide();
-
 
         private void lstPatentes_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -407,6 +405,17 @@ namespace Capital_
             var familiaCompleta = _rolBLL.GetFamiliaCompleta_90DI(ComboFamilia.IdFamilia_90DI);
             if (familiaCompleta == null) return;
 
+            // No dejar armar un ciclo: la hija no puede contener (ni ser) la familia que se edita
+            if (tempFamilia.IdFamilia_90DI != 0 &&
+                _rolBLL.FamiliaContiene_90DI(familiaCompleta.IdFamilia_90DI, tempFamilia.IdFamilia_90DI))
+            {
+                MessageBox.Show(
+                    string.Format(LanguageManager_90DI.T_90DI("familias_msg_ciclo"), familiaCompleta.Nombre_90DI, tempFamilia.Nombre_90DI),
+                    LanguageManager_90DI.T_90DI("familias_msg_ciclo_title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             // No dejar si la subfamilia trae una patente que ya está asignada directo
             foreach (var p in familiaCompleta.Patentes_90DI)
             {
@@ -551,12 +560,7 @@ namespace Capital_
 
         }
 
-        private void button5_Click_1(object sender, EventArgs e)
-        {
-            var frmMenu = new FrmMenu_90DI();
-            frmMenu.Show();
-            this.Close();
-            
-        }
+        // Salir: el menú sigue abierto atrás, alcanza con cerrar esta pantalla.
+        private void button5_Click_1(object sender, EventArgs e) => this.Close();
     }
 }

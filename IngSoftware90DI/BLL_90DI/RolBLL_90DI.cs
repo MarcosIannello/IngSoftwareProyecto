@@ -124,6 +124,29 @@ namespace BLL
 
         public bool FamiliaEstaEnRol_90DI(int idFamilia) => _dal.FamiliaEstaEnRol_90DI(idFamilia);
 
+        public bool RolEstaAsignado_90DI(int idRol) => _dal.RolEstaAsignado_90DI(idRol);
+
+        // true si la familia es la buscada o la tiene entre sus subfamilias, a cualquier nivel.
+        public bool FamiliaContiene_90DI(int idFamilia, int idBuscada)
+        {
+            var visitadas = new HashSet<int>();
+            var pendientes = new Stack<int>();
+            pendientes.Push(idFamilia);
+
+            while (pendientes.Count > 0)
+            {
+                var actual = pendientes.Pop();
+                if (actual == idBuscada) return true;
+                if (!visitadas.Add(actual)) continue;
+
+                var familia = _dal.GetFamiliaCompleta_90DI(actual);
+                if (familia == null) continue;
+                foreach (var sub in familia.SubFamilias_90DI)
+                    pendientes.Push(sub.IdFamilia_90DI);
+            }
+            return false;
+        }
+
         public bool DeleteFamilia_90DI(int idFamilia, string nombreFamilia)
         {
             var familia = _dal.GetFamiliaCompleta_90DI(idFamilia);
@@ -168,6 +191,9 @@ namespace BLL
 
         public bool UpdateFamilia_90DI(Familia_90DI familia)
         {
+            if (familia.SubFamilias_90DI.Any(s => FamiliaContiene_90DI(s.IdFamilia_90DI, familia.IdFamilia_90DI)))
+                return false;
+
             var result = EjecutarABMYRegistrarPosibleProblemaIntegridad_90DI(() => _dal.UpdateFamilia_90DI(familia), Modulos_90DI.Familias);
             if (result)
             {
