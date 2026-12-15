@@ -111,7 +111,7 @@
             // 
             lstFamiliasFamilia.FormattingEnabled = true;
             lstFamiliasFamilia.ItemHeight = 15;
-            lstFamiliasFamilia.Location = new Point(169, 351);
+            lstFamiliasFamilia.Location = new Point(169, 361);
             lstFamiliasFamilia.Margin = new Padding(2, 1, 2, 1);
             lstFamiliasFamilia.Name = "lstFamiliasFamilia";
             lstFamiliasFamilia.Size = new Size(252, 154);
@@ -140,10 +140,10 @@
             // 
             // txtNombreFamilia
             // 
-            txtNombreFamilia.Location = new Point(95, 1);
+            txtNombreFamilia.Location = new Point(145, 1);
             txtNombreFamilia.Margin = new Padding(2, 1, 2, 1);
             txtNombreFamilia.Name = "txtNombreFamilia";
-            txtNombreFamilia.Size = new Size(198, 23);
+            txtNombreFamilia.Size = new Size(150, 23);
             txtNombreFamilia.TabIndex = 1;
             // 
             // lstFamilias

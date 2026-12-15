@@ -70,14 +70,14 @@
             // 
             // label1
             // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Microsoft YaHei", 25.875F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label1.Location = new Point(158, 27);
+                        label1.Font = new Font("Microsoft YaHei", 25.875F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label1.Location = new Point(12, 30);
             label1.Margin = new Padding(2, 0, 2, 0);
             label1.Name = "label1";
-            label1.Size = new Size(131, 46);
+            label1.Size = new Size(429, 50);
             label1.TabIndex = 3;
             label1.Text = "LOGIN";
+            label1.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // label2
             // 
