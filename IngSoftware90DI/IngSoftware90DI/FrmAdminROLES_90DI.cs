@@ -11,6 +11,8 @@ namespace Capital_
     public partial class FrmAdminROLES_90DI : Form, IObserver_90DI
     {
         private readonly RolBLL_90DI _rolBLL = new RolBLL_90DI();
+        private readonly FamiliaBLL_90DI _familiaBLL = new FamiliaBLL_90DI();
+        private readonly PatenteBLL_90DI _patenteBLL = new PatenteBLL_90DI();
         private readonly string _dm = "Nombre_90DI";
 
         private Rol_90DI tempRol = new Rol_90DI();
@@ -119,7 +121,7 @@ namespace Capital_
         {
             var idsAsignados = tempRol.Patentes_90DI.Select(p => p.IdPatente_90DI).ToHashSet();
             cmbPatentesDisponibles.DataSource = null;
-            cmbPatentesDisponibles.DataSource = _rolBLL.GetAllPatentes_90DI()
+            cmbPatentesDisponibles.DataSource = _patenteBLL.GetAllPatentes_90DI()
                                                           .Where(p => !idsAsignados.Contains(p.IdPatente_90DI))
                                                           .ToList();
             cmbPatentesDisponibles.DisplayMember = _dm;
@@ -129,7 +131,7 @@ namespace Capital_
         {
             var idsAsignados = tempRol.Familias_90DI.Select(f => f.IdFamilia_90DI).ToHashSet();
             cmbFamiliasDisponibles.DataSource = null;
-            cmbFamiliasDisponibles.DataSource = _rolBLL.GetAllFamilias_90DI()
+            cmbFamiliasDisponibles.DataSource = _familiaBLL.GetAllFamilias_90DI()
                                                           .Where(f => !idsAsignados.Contains(f.IdFamilia_90DI))
                                                           .ToList();
             cmbFamiliasDisponibles.DisplayMember = _dm;
@@ -217,7 +219,7 @@ namespace Capital_
             var ids = familiaCompleta.Patentes_90DI.Select(p => p.IdPatente_90DI).ToHashSet();
             foreach (var sub in familiaCompleta.SubFamilias_90DI)
             {
-                var subCompleta = _rolBLL.GetFamiliaCompleta_90DI(sub.IdFamilia_90DI);
+                var subCompleta = _familiaBLL.GetFamiliaCompleta_90DI(sub.IdFamilia_90DI);
                 if (subCompleta != null)
                     foreach (var p in subCompleta.Patentes_90DI)
                         ids.Add(p.IdPatente_90DI);
@@ -235,7 +237,7 @@ namespace Capital_
             // No dejar si ya la trae alguna familia (o subfamilia) del rol
             foreach (var familia in tempRol.Familias_90DI)
             {
-                var completa = _rolBLL.GetFamiliaCompleta_90DI(familia.IdFamilia_90DI);
+                var completa = _familiaBLL.GetFamiliaCompleta_90DI(familia.IdFamilia_90DI);
                 if (completa == null) continue;
                 if (GetIdsPatentesCompletos(completa).Contains(tempPatente.IdPatente_90DI))
                 {
@@ -266,7 +268,7 @@ namespace Capital_
             if (tempFamilia.IdFamilia_90DI == 0) return;
             if (tempRol.Familias_90DI.Any(f => f.IdFamilia_90DI == tempFamilia.IdFamilia_90DI)) return;
 
-            var familiaCompleta = _rolBLL.GetFamiliaCompleta_90DI(tempFamilia.IdFamilia_90DI);
+            var familiaCompleta = _familiaBLL.GetFamiliaCompleta_90DI(tempFamilia.IdFamilia_90DI);
             if (familiaCompleta == null) return;
 
             // Todas las patentes de la familia nueva, incluidas las de sus subfamilias
@@ -275,7 +277,7 @@ namespace Capital_
             // No dejar si alguna ya está asignada directo al rol
             foreach (var p in familiaCompleta.Patentes_90DI.Concat(
                 familiaCompleta.SubFamilias_90DI
-                    .SelectMany(s => _rolBLL.GetFamiliaCompleta_90DI(s.IdFamilia_90DI)?.Patentes_90DI ?? Enumerable.Empty<Patente_90DI>())))
+                    .SelectMany(s => _familiaBLL.GetFamiliaCompleta_90DI(s.IdFamilia_90DI)?.Patentes_90DI ?? Enumerable.Empty<Patente_90DI>())))
             {
                 if (tempRol.Patentes_90DI.Any(dp => dp.IdPatente_90DI == p.IdPatente_90DI))
                 {
@@ -290,12 +292,12 @@ namespace Capital_
             // Ni si comparte patentes con otra familia que ya tiene el rol
             foreach (var otraFamilia in tempRol.Familias_90DI)
             {
-                var otraCompleta = _rolBLL.GetFamiliaCompleta_90DI(otraFamilia.IdFamilia_90DI);
+                var otraCompleta = _familiaBLL.GetFamiliaCompleta_90DI(otraFamilia.IdFamilia_90DI);
                 if (otraCompleta == null) continue;
                 var idsOtra = GetIdsPatentesCompletos(otraCompleta);
                 var pConflicto = familiaCompleta.Patentes_90DI
                     .Concat(familiaCompleta.SubFamilias_90DI
-                        .SelectMany(s => _rolBLL.GetFamiliaCompleta_90DI(s.IdFamilia_90DI)?.Patentes_90DI ?? Enumerable.Empty<Patente_90DI>()))
+                        .SelectMany(s => _familiaBLL.GetFamiliaCompleta_90DI(s.IdFamilia_90DI)?.Patentes_90DI ?? Enumerable.Empty<Patente_90DI>()))
                     .FirstOrDefault(p => idsOtra.Contains(p.IdPatente_90DI));
                 if (pConflicto != null)
                 {
@@ -325,7 +327,7 @@ namespace Capital_
         private string? ValidarRedundanciaRol()
         {
             var familiasCompletas = tempRol.Familias_90DI
-                .Select(f => _rolBLL.GetFamiliaCompleta_90DI(f.IdFamilia_90DI))
+                .Select(f => _familiaBLL.GetFamiliaCompleta_90DI(f.IdFamilia_90DI))
                 .Where(f => f != null)
                 .ToList();
 

@@ -18,7 +18,8 @@ namespace Capital_
     public partial class FrmAdminFamilias : Form, IObserver_90DI
     {
         public List<Patente_90DI> PatentesBd = new List<Patente_90DI>();
-        public RolBLL_90DI _rolBLL = new RolBLL_90DI();
+        private readonly FamiliaBLL_90DI _familiaBLL = new FamiliaBLL_90DI();
+        private readonly PatenteBLL_90DI _patenteBLL = new PatenteBLL_90DI();
         Familia_90DI ComboFamilia = new Familia_90DI();
         Familia_90DI FamiliaHijaSeleccionada = new Familia_90DI();
         Patente_90DI tempPatente = new Patente_90DI();
@@ -51,7 +52,7 @@ namespace Capital_
             lstFamiliasFamilia.SelectedIndexChanged  += lstFamiliasFamilia_SelectedIndexChanged;
             cmbFamiliasDisponibles.SelectedIndexChanged += cmbFamiliasDisponibles_SelectedIndexChanged;
 
-            PatentesBd = _rolBLL.GetAllPatentes_90DI();
+            PatentesBd = _patenteBLL.GetAllPatentes_90DI();
             rdbModoConsulta.Checked = true;
 
             LanguageManager_90DI.Current_90DI.AddObserver_90DI(this);
@@ -99,7 +100,7 @@ namespace Capital_
 
         private void LoadFamiliaLst()
         {
-            var familias = _rolBLL.GetAllFamilias_90DI();
+            var familias = _familiaBLL.GetAllFamilias_90DI();
             lstFamilias.DataSource = null;
             lstFamilias.DataSource = familias;
             lstFamilias.DisplayMember = displayMember;
@@ -134,7 +135,7 @@ namespace Capital_
             EnableComponents();
             btnEliminarFamilia.Visible = false;
 
-            var familias = _rolBLL.GetAllFamilias_90DI();
+            var familias = _familiaBLL.GetAllFamilias_90DI();
             lstFamilias.Visible = false;
             cmbFamiliasDisponibles.DataSource = familias;
             cmbFamiliasDisponibles.DisplayMember = displayMember;
@@ -151,7 +152,7 @@ namespace Capital_
             EnableComponents();
             btnEliminarFamilia.Visible = true;
 
-            cmbFamiliasDisponibles.DataSource = _rolBLL.GetAllFamilias_90DI().Where(f => f != tempFamilia).ToList();
+            cmbFamiliasDisponibles.DataSource = _familiaBLL.GetAllFamilias_90DI().Where(f => f != tempFamilia).ToList();
             cmbFamiliasDisponibles.DisplayMember = displayMember;
             pnlFamiliaNombre.Visible = true;
             pnlAgregarQuitarFamilias.Visible = true;
@@ -278,7 +279,7 @@ namespace Capital_
                     return;
                 }
                 string nombreTrim = txtNombreFamilia.Text.Trim();
-                bool nombreDuplicado = _rolBLL.GetAllFamilias_90DI()
+                bool nombreDuplicado = _familiaBLL.GetAllFamilias_90DI()
                     .Any(f => f.Nombre_90DI.Equals(nombreTrim, StringComparison.OrdinalIgnoreCase));
                 if (nombreDuplicado)
                 {
@@ -287,7 +288,7 @@ namespace Capital_
                 }
                 tempFamilia.Nombre_90DI = nombreTrim;
                 tempFamilia.SubFamilias_90DI = FamiliasHijas;
-                response = _rolBLL.CreateFamilia_90DI(tempFamilia);
+                response = _familiaBLL.CreateFamilia_90DI(tempFamilia);
 
                 if (response)
                     MessageBox.Show(LanguageManager_90DI.T_90DI("familias_msg_creada"), LanguageManager_90DI.T_90DI("familias_msg_exito_title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -314,7 +315,7 @@ namespace Capital_
                     return;
                 }
                 string nombreTrim = txtNombreFamilia.Text.Trim();
-                bool nombreDuplicado = _rolBLL.GetAllFamilias_90DI()
+                bool nombreDuplicado = _familiaBLL.GetAllFamilias_90DI()
                     .Any(f => f.Nombre_90DI.Equals(nombreTrim, StringComparison.OrdinalIgnoreCase)
                            && f.IdFamilia_90DI != tempFamilia.IdFamilia_90DI);
                 if (nombreDuplicado)
@@ -324,7 +325,7 @@ namespace Capital_
                 }
                 tempFamilia.Nombre_90DI = nombreTrim;
                 tempFamilia.SubFamilias_90DI = FamiliasHijas;
-                response = _rolBLL.UpdateFamilia_90DI(tempFamilia);
+                response = _familiaBLL.UpdateFamilia_90DI(tempFamilia);
                 if (response)
                     MessageBox.Show(LanguageManager_90DI.T_90DI("familias_msg_modificada"), LanguageManager_90DI.T_90DI("familias_msg_exito_title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 else
@@ -336,7 +337,7 @@ namespace Capital_
 
         public void EstadoInicial()
         {
-            PatentesBd = _rolBLL.GetAllPatentes_90DI();
+            PatentesBd = _patenteBLL.GetAllPatentes_90DI();
             LstFamiliasPatentes.DataSource = null;
             lstPatentes.DataSource = null;
             lstPatentes.DataSource = PatentesBd;
@@ -354,7 +355,7 @@ namespace Capital_
             if (lstFamilias.SelectedItem is not Familia_90DI familia) return;
             if (rdbCrearFamilia.Checked) return;
 
-            var familiaCompleta = _rolBLL.GetFamiliaCompleta_90DI(familia.IdFamilia_90DI);
+            var familiaCompleta = _familiaBLL.GetFamiliaCompleta_90DI(familia.IdFamilia_90DI);
             if (familiaCompleta == null) return;
 
             tempFamilia = familiaCompleta;
@@ -366,7 +367,7 @@ namespace Capital_
 
             // Subfamilias: las cargamos completas para tener sus patentes a mano
             FamiliasHijas = tempFamilia.SubFamilias_90DI
-                .Select(f => _rolBLL.GetFamiliaCompleta_90DI(f.IdFamilia_90DI) ?? f)
+                .Select(f => _familiaBLL.GetFamiliaCompleta_90DI(f.IdFamilia_90DI) ?? f)
                 .ToList();
             lstFamiliasFamilia.DataSource = null;
             lstFamiliasFamilia.DataSource = FamiliasHijas;
@@ -378,14 +379,14 @@ namespace Capital_
             {
                 // sacamos las que ya tiene
                 var idsEnFamilia = tempFamilia.Patentes_90DI.Select(p => p.IdPatente_90DI).ToHashSet();
-                PatentesBd = _rolBLL.GetAllPatentes_90DI()
+                PatentesBd = _patenteBLL.GetAllPatentes_90DI()
                     .Where(p => !idsEnFamilia.Contains(p.IdPatente_90DI))
                     .ToList();
                 lstPatentes.DataSource = null;
                 lstPatentes.DataSource = PatentesBd;
                 lstPatentes.DisplayMember = displayMember;
 
-                var familiasDisponibles = _rolBLL.GetAllFamilias_90DI()
+                var familiasDisponibles = _familiaBLL.GetAllFamilias_90DI()
                     .Where(f => f.IdFamilia_90DI != tempFamilia.IdFamilia_90DI)
                     .ToList();
                 cmbFamiliasDisponibles.DataSource = null;
@@ -402,12 +403,12 @@ namespace Capital_
             if (ComboFamilia == null || ComboFamilia.IdFamilia_90DI == 0) return;
             if (FamiliasHijas.Any(f => f.IdFamilia_90DI == ComboFamilia.IdFamilia_90DI)) return;
 
-            var familiaCompleta = _rolBLL.GetFamiliaCompleta_90DI(ComboFamilia.IdFamilia_90DI);
+            var familiaCompleta = _familiaBLL.GetFamiliaCompleta_90DI(ComboFamilia.IdFamilia_90DI);
             if (familiaCompleta == null) return;
 
             // No dejar armar un ciclo: la hija no puede contener (ni ser) la familia que se edita
             if (tempFamilia.IdFamilia_90DI != 0 &&
-                _rolBLL.FamiliaContiene_90DI(familiaCompleta.IdFamilia_90DI, tempFamilia.IdFamilia_90DI))
+                _familiaBLL.FamiliaContiene_90DI(familiaCompleta.IdFamilia_90DI, tempFamilia.IdFamilia_90DI))
             {
                 MessageBox.Show(
                     string.Format(LanguageManager_90DI.T_90DI("familias_msg_ciclo"), familiaCompleta.Nombre_90DI, tempFamilia.Nombre_90DI),
@@ -460,7 +461,7 @@ namespace Capital_
         {
             var idsDirectos = tempFamilia.Patentes_90DI.Select(p => p.IdPatente_90DI).ToHashSet();
 
-            PatentesBd = _rolBLL.GetAllPatentes_90DI()
+            PatentesBd = _patenteBLL.GetAllPatentes_90DI()
                 .Where(p => !idsDirectos.Contains(p.IdPatente_90DI))
                 .ToList();
 
@@ -527,7 +528,7 @@ namespace Capital_
         {
             if (tempFamilia == null || tempFamilia.IdFamilia_90DI == 0) return;
 
-            if (_rolBLL.FamiliaEstaEnRol_90DI(tempFamilia.IdFamilia_90DI))
+            if (_familiaBLL.FamiliaEstaEnRol_90DI(tempFamilia.IdFamilia_90DI))
             {
                 MessageBox.Show(
                     string.Format(LanguageManager_90DI.T_90DI("familias_msg_en_rol"), tempFamilia.Nombre_90DI),
@@ -545,7 +546,7 @@ namespace Capital_
 
             if (confirm != DialogResult.Yes) return;
 
-            bool response = _rolBLL.DeleteFamilia_90DI(tempFamilia.IdFamilia_90DI, tempFamilia.Nombre_90DI);
+            bool response = _familiaBLL.DeleteFamilia_90DI(tempFamilia.IdFamilia_90DI, tempFamilia.Nombre_90DI);
             MessageBox.Show(
                 response ? LanguageManager_90DI.T_90DI("familias_msg_eliminada") : LanguageManager_90DI.T_90DI("familias_msg_error_eliminar"),
                 response ? LanguageManager_90DI.T_90DI("familias_msg_exito_title") : LanguageManager_90DI.T_90DI("familias_msg_error_title"),

@@ -18,7 +18,7 @@ namespace UI_90DI
         private const string PATENTE_ADMIN_INTEGRIDAD = Patentes_90DI.AdminRoles;
         private readonly UsersBLL_90DI      _usuariosBLL = new UsersBLL_90DI();
         private readonly IntegridadBLL_90DI _integridad  = new IntegridadBLL_90DI();
-        private readonly RolBLL_90DI        _rolesBLL    = new RolBLL_90DI();
+        private readonly PatenteBLL_90DI    _patentesBLL = new PatenteBLL_90DI();
 
         public FrmLogin_90DI()
         {
@@ -95,7 +95,7 @@ namespace UI_90DI
 
                 // Cargamos en la sesión las patentes efectivas del usuario
                 int idRol = int.TryParse(user!.Rol_90DI, out var r) ? r : 0;
-                SessionManager_90DI.Instancia_90DI.PatentesActivas_90DI = _rolesBLL.GetPatentesEfectivas_90DI(idRol);
+                SessionManager_90DI.Instancia_90DI.PatentesActivas_90DI = _patentesBLL.GetPatentesEfectivas_90DI(idRol);
 
                 // Verificamos la integridad. Cualquier tabla que no dé INTEGRO bloquea el acceso,
                 // también si la verificación dio ERROR: si no se pudo verificar, no se da por buena.
